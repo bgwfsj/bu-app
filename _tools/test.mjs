@@ -892,8 +892,8 @@ async function run() {
       cleanupConfirmOpened: true,
       cleanupCalls: 1,
       aboutOpened: true,
-      changelogCount: 82,
-      aboutVersion: '6.0.23',
+      changelogCount: 83,
+      aboutVersion: '6.0.24',
       updateBackupExposed: true,
       updateCalls: 1,
       handledBack: true,
@@ -1907,6 +1907,12 @@ async function run() {
       var pieSegments = Math.max(0, byId('ledger-category-pie').querySelectorAll('circle').length - 1);
       var categoryRows = byId('ledger-category-list').querySelectorAll('.ledger-category-row').length;
       var eventMonths = byId('ledger-event-month-list').querySelectorAll('.ledger-event-month-row').length;
+      var monthsBox = document.querySelector('.ledger-months-box');
+      var monthsDefaultCollapsed = !monthsBox.open;
+      monthsBox.querySelector('summary').click();
+      var monthsCanOpen = monthsBox.open;
+      monthsBox.querySelector('summary').click();
+      var monthsCanClose = !monthsBox.open;
       var recordEditButtonsRemoved = byId('ledger-list').querySelectorAll('button[data-action="editLedgerRecord"]').length === 0;
       var recordRowsEditable = byId('ledger-list').querySelectorAll('.ledger-record[data-action="editLedgerRecord"]').length > 0;
       var recordDeleteButtons = byId('ledger-list').querySelectorAll('[data-action="deleteLedgerRecord"]').length > 0;
@@ -1993,6 +1999,9 @@ async function run() {
         pieSegments: pieSegments,
         categoryRows: categoryRows,
         eventMonths: eventMonths,
+        monthsDefaultCollapsed: monthsDefaultCollapsed,
+        monthsCanOpen: monthsCanOpen,
+        monthsCanClose: monthsCanClose,
         recordEditButtonsRemoved: recordEditButtonsRemoved,
         recordRowsEditable: recordRowsEditable,
         recordDeleteButtons: recordDeleteButtons,
@@ -2043,6 +2052,9 @@ async function run() {
     assert.ok(ledger.pieSegments > 0);
     assert.ok(ledger.categoryRows > 0);
     assert.ok(ledger.eventMonths > 0);
+    assert.equal(ledger.monthsDefaultCollapsed, true);
+    assert.equal(ledger.monthsCanOpen, true);
+    assert.equal(ledger.monthsCanClose, true);
     assert.equal(ledger.recordEditButtonsRemoved, true);
     assert.equal(ledger.recordRowsEditable, true);
     assert.equal(ledger.recordDeleteButtons, true);
