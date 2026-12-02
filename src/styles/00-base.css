@@ -173,8 +173,6 @@ body[data-page="water"] .section-kicker{color:var(--acc2)}
 }
 
 /* ---------- 抽烟统计 ---------- */
-#p-quit #quit-brand{cursor:pointer;user-select:none;-webkit-user-select:none}
-#p-quit #quit-brand:active{opacity:.62}
 .textblock.off{display:none}
 .smokecard{position:relative;margin:0 0 14px;padding:0;text-align:center}
 .smoke-num{display:flex;align-items:baseline;justify-content:center;gap:8px}
@@ -184,6 +182,33 @@ body[data-page="water"] .section-kicker{color:var(--acc2)}
   color:#0b2119;text-shadow:0 8px 26px rgba(23,77,59,.08)
 }
 .smoke-num span{font-size:10px;letter-spacing:.2em;color:var(--acc);margin-left:2px}
+
+/* ---------- 烟酒：烟 / 酒 两个大视图 ---------- */
+.yan-panel{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+.yan-panel.off{display:none}
+.yan-pill{
+  display:flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;
+  border:1px solid rgba(10,168,122,.22);background:rgba(255,255,255,.74);color:#2f7d62;
+  font-size:12px;letter-spacing:.08em;cursor:pointer;transition:.2s
+}
+.yan-pill:active{transform:scale(.96);background:rgba(255,255,255,.95)}
+.yan-dot{
+  width:6px;height:6px;border-radius:50%;background:var(--acc);
+  box-shadow:0 0 0 3px rgba(10,168,122,.12),0 0 8px rgba(10,168,122,.5);
+  animation:yanPulse 2.6s ease-in-out infinite
+}
+@keyframes yanPulse{0%,100%{opacity:.55}50%{opacity:1}}
+.yan-seg{
+  flex:0 0 auto;display:flex;margin:8px 0 0;padding:3px;border-radius:12px;
+  border:1px solid var(--line2);background:rgba(255,255,255,.62)
+}
+.yan-seg button{
+  flex:1;height:30px;border:0;border-radius:9px;background:transparent;
+  color:#7b8b93;font-size:11.5px;letter-spacing:.08em;cursor:pointer;transition:.2s
+}
+.yan-seg button.on{background:rgba(10,168,122,.1);color:#0a8b67}
+.drink-panel-top{flex:0 0 auto;display:flex;justify-content:flex-end;margin:6px 0 0}
+.drink-panel-top .alcohol-top-date{font:10px var(--font-mono);color:#99a5a6}
 .smoke-meta{font-size:12px;line-height:1.55;color:#6f828d;margin-top:7px}
 .smoke-note{font-size:10.5px;letter-spacing:.02em;color:#9baab2;margin-top:5px}
 

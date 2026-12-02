@@ -10,6 +10,7 @@ var RKEY = 'reminder_app_v1';      // 独立提醒
 var LKEY = 'ledger_app_v1';        // 多账本收支记录
 var MKEY = 'meals_app_v1';         // 三餐记录
 var ALKEY = 'alcohol_app_v1';      // 饮酒记录
+var COUNTDOWN_KEY = 'countdown_app_v1'; // 日子倒计时
 var LOLDKEY = 'event-ledger-v2';   // 原独立记账 App 的旧存档，只读迁移
 var HOME_LAYOUT_KEY = 'bu_home_layout_v1';
 
@@ -57,6 +58,7 @@ var mealCalendarOffset = 0;
 var alcoholData = null;
 var alcoholCalendarOffset = 0;
 var alcoholDraftType = 'beer';
+var countdownData = null;
 var homeLayoutMode = 'classic';
 var homeLayoutResizeBound = false;
 var workoutFrameId = 0;
@@ -159,6 +161,20 @@ var APP_ACTION_NAMES = {
   deleteAlcoholRecord: true,
   changeAlcoholCalendarMonth: true,
   openAlcoholDay: true,
+  toggleYanView: true,
+  setYanSmokeView: true,
+  openCountdownMenu: true,
+  openCountdownAddForm: true,
+  openCountdownEditForm: true,
+  openCountdownGroups: true,
+  openCountdownGroupForm: true,
+  setCountdownCalendar: true,
+  setCountdownGroup: true,
+  setCountdownGroupKind: true,
+  saveCountdownItem: true,
+  deleteCountdownItem: true,
+  saveCountdownGroup: true,
+  deleteCountdownGroup: true,
   openMealMenu: true,
   openMealBackfill: true,
   saveMealBackfill: true,
@@ -381,6 +397,7 @@ function appBackupPayload(){
       ledger: ledgerData || null,
       meals: mealData || null,
       alcohol: alcoholData || null,
+      countdown: countdownData || null,
       settings: { homeLayout: homeLayoutMode }
     }
   }));
@@ -480,7 +497,7 @@ function receiveAppBackup(text){
     return;
   }
   appConfirm(
-    '恢复备份会覆盖这台设备现有的训练、喝水、三餐、酒记、戒烟、待办、提醒、记账和首页样式设置。建议先导出一份当前备份。',
+    '恢复备份会覆盖这台设备现有的训练、喝水、三餐、烟酒、待办、提醒、记账、倒计时和首页样式设置。建议先导出一份当前备份。',
     function(){
       storeSet('bu_pre_restore_v1', appBackupPayload());
       storeSet(AKEY, payload.data.quit || { quitDate: 0 });
@@ -491,6 +508,7 @@ function receiveAppBackup(text){
       storeSet(LKEY, payload.data.ledger || null);
       storeSet(MKEY, payload.data.meals || null);
       storeSet(ALKEY, payload.data.alcohol || null);
+      storeSet(COUNTDOWN_KEY, payload.data.countdown || null);
       if (payload.data.settings && payload.data.settings.homeLayout) {
         storeSet(HOME_LAYOUT_KEY, payload.data.settings.homeLayout);
       }

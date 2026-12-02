@@ -1,0 +1,85 @@
+/* ---------- 倒计时 ---------- */
+body[data-page="countdown"]::before{
+  background:
+    radial-gradient(70% 42% at 34% -6%,rgba(11,142,214,.13),transparent 70%),
+    radial-gradient(55% 40% at 90% 104%,rgba(10,168,122,.10),transparent 72%);
+}
+.countdown-hero{margin-bottom:16px}
+.countdown-next{
+  margin-top:20px;padding:18px 20px;border-radius:18px;
+  border:1px solid rgba(11,142,214,.14);
+  background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(242,249,252,.78));
+  position:relative;overflow:hidden
+}
+.countdown-next::before{
+  content:'';position:absolute;top:-46px;right:-32px;width:150px;height:150px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(11,142,214,.13),transparent 72%);pointer-events:none
+}
+.countdown-next-num{position:relative;display:flex;align-items:baseline;gap:9px}
+.countdown-next-num b{
+  font:200 clamp(46px,15vw,72px) var(--font-mono);font-variant-numeric:tabular-nums;
+  letter-spacing:-.05em;line-height:1;color:#0b3c5a;
+  background:linear-gradient(100deg,#0b8ed6,#0aa87a);
+  -webkit-background-clip:text;background-clip:text;color:transparent
+}
+.countdown-next-num span{font-size:11px;letter-spacing:.2em;color:#5f8ca6}
+.countdown-next em{
+  position:relative;display:block;margin-top:10px;font-style:normal;font-size:12px;
+  letter-spacing:.1em;color:#3e6d86
+}
+.countdown-list{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+.cd-row{
+  display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:12px;
+  padding:12px 14px;border-radius:14px;border:1px solid var(--line2);
+  background:rgba(255,255,255,.78);text-align:left;cursor:pointer;transition:.2s
+}
+.cd-row:active{transform:scale(.985);background:rgba(255,255,255,.95)}
+.cd-row.today{border-color:rgba(10,168,122,.24);background:linear-gradient(160deg,rgba(255,255,255,.94),rgba(239,250,245,.86))}
+.cd-row.past{opacity:.62}
+.cd-state{display:flex;flex-direction:column;align-items:flex-start}
+.cd-state b{
+  font:300 clamp(22px,7vw,30px) var(--font-mono);font-variant-numeric:tabular-nums;
+  letter-spacing:-.03em;line-height:1.08;color:#16415c
+}
+.cd-state.today b{color:#0a8b67}
+.cd-state i{font-style:normal;font-size:9px;letter-spacing:.16em;color:#8fa7b4;margin-top:4px}
+.cd-main{min-width:0}
+.cd-main b{display:block;font-size:14px;font-weight:500;color:#173a4e;letter-spacing:.02em}
+.cd-main small{display:block;margin-top:4px;font-size:10px;color:#8a9da9}
+.cd-tag{
+  font-style:normal;font-size:9px;letter-spacing:.08em;color:#3c7f9c;
+  padding:3px 8px;border-radius:999px;border:1px solid rgba(11,142,214,.16);
+  background:rgba(11,142,214,.05);white-space:nowrap
+}
+.cd-empty{
+  padding:30px 12px;text-align:center;border:1px dashed var(--line);border-radius:14px;
+  color:#9aabb5;font-size:11px;line-height:1.8
+}
+.countdown-add{
+  flex:0 0 auto;width:100%;height:46px;border-radius:13px;
+  border:1px solid rgba(11,142,214,.28);background:rgba(255,255,255,.82);
+  color:#2b7f9e;font-size:13px;letter-spacing:.16em;cursor:pointer;transition:.2s
+}
+.countdown-add:active{background:rgba(255,255,255,.98);transform:scale(.985)}
+.cd-group-pick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.cd-group-pick button{
+  display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:9px;
+  border:1px solid var(--line);background:#f8fafb;color:#5d7588;font-size:11px;cursor:pointer
+}
+.cd-group-pick button small{font-size:8px;color:#9aabb4}
+.cd-group-pick button.on{border-color:rgba(11,142,214,.3);background:rgba(11,142,214,.07);color:#2b7f9e}
+.cd-group-pick button.on small{color:#6b9cba}
+.cd-cal-pick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 12px}
+.cd-cal-pick button{
+  height:38px;border-radius:9px;border:1px solid var(--line);background:#f8fafb;
+  color:#5d7588;font-size:11px;cursor:pointer
+}
+.cd-cal-pick button.on{border-color:rgba(11,142,214,.3);background:rgba(11,142,214,.07);color:#2b7f9e}
+.cd-kind-pick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 12px}
+.cd-kind-pick button{
+  height:38px;border-radius:9px;border:1px solid var(--line);background:#f8fafb;
+  color:#5d7588;font-size:11px;cursor:pointer
+}
+.cd-kind-pick button.on{border-color:rgba(10,168,122,.3);background:rgba(10,168,122,.07);color:#0a8b67}
+.cd-group-list{margin:4px 0 10px}
+.cd-menu-group{margin:4px 0 10px}

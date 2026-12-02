@@ -1,15 +1,15 @@
 /* ============================================================
    7. 页面切换
    ============================================================ */
-var FUNCTION_PAGE_SEQUENCE = [1, 2, 3, 4, 5, 6, 8, 7];
+var FUNCTION_PAGE_SEQUENCE = [1, 2, 3, 4, 5, 6, 7, 8];
 
 function goPage(i){
   settingsOpen = false;
   ledgerSettingsOpen = false;
   page = i < 0 ? 0 : (i > 8 ? 8 : i);
-  var pages = ['home', 'fitness', 'water', 'meals', 'quit', 'todo', 'ledger', 'reminder', 'alcohol'];
+  var pages = ['home', 'fitness', 'water', 'meals', 'quit', 'todo', 'ledger', 'reminder', 'countdown'];
   document.body.dataset.page = pages[page];
-  var sections = ['p-home', 'p-fitness', 'p-water', 'p-meals', 'p-quit', 'p-todo', 'p-ledger', 'p-reminder', 'p-alcohol'];
+  var sections = ['p-home', 'p-fitness', 'p-water', 'p-meals', 'p-quit', 'p-todo', 'p-ledger', 'p-reminder', 'p-countdown'];
   each(sections, function(id, index){
     var section = byId(id);
     if (!section) return;
@@ -29,16 +29,13 @@ function goPage(i){
     ledgerSettings.classList.remove('on');
     ledgerSettings.setAttribute('aria-hidden', 'true');
   }
-  if (page === 4 && !S.quitDate && !sheetRequired) firstRunSheet();
+  if (page === 4 && S.yanView !== 'drink' && !S.quitDate && !sheetRequired) firstRunSheet();
+  if (page === 4) renderQuitPage();
   if (page === 1) ensureWorkoutTicker();
   if (page === 3) renderMealPage();
   if (page === 6) renderLedgerPage();
   if (page === 7 && reminderData) renderReminderPage();
-  if (page === 8) {
-    var alcoholTodayRecords = byId('alcohol-today-records');
-    if (alcoholTodayRecords) alcoholTodayRecords.open = false;
-    renderAlcoholPage();
-  }
+  if (page === 8) renderCountdownPage();
   if (page === 0) renderDashboard();
 }
 

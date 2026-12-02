@@ -34,17 +34,57 @@ function normalizeSmokeState(){
   if (typeof S.smokeStart !== 'number' || !(S.smokeStart > 0)) S.smokeStart = 0;
   S.smokeCount = Math.max(0, Math.floor(Number(S.smokeCount) || 0));
   S.smokeView = !!S.smokeView;
+  S.yanView = S.yanView === 'drink' ? 'drink' : 'quit';
 }
 
 function renderQuitPage(){
+  var pillTxt = byId('yan-pill-txt');
+  if (pillTxt) pillTxt.textContent = S.yanView === 'drink' ? '酒' : '烟';
+  var quitPanel = byId('yan-quit-panel');
+  var drinkPanel = byId('yan-drink-panel');
+  if (quitPanel) quitPanel.classList.toggle('off', S.yanView === 'drink');
+  if (drinkPanel) drinkPanel.classList.toggle('off', S.yanView !== 'drink');
+  document.body.dataset.yan = S.yanView;
   var brand = byId('quit-brand-txt');
-  if (brand) brand.textContent = S.smokeView ? '烟' : '戒烟';
+  if (brand) brand.textContent = '烟酒';
+  var breakBtn = byId('btn-break');
+  if (breakBtn) breakBtn.hidden = S.yanView === 'drink';
+  var recordBox = byId('quit-record');
+  if (recordBox && S.yanView === 'drink') recordBox.hidden = true;
+  var segButtons = bySelector('#yan-seg button');
+  each(segButtons, function(btn){
+    var args = JSON.parse(btn.getAttribute('data-args'));
+    btn.classList.toggle('on', !!args[0] === !!S.smokeView);
+  });
+  if (S.yanView === 'drink') {
+    renderAlcoholPage();
+    return;
+  }
   var quitBlock = byId('quit-textblock');
   var smokeBlock = byId('smoke-textblock');
   if (quitBlock) quitBlock.classList.toggle('off', !!S.smokeView);
   if (smokeBlock) smokeBlock.classList.toggle('off', !S.smokeView);
   if (S.smokeView) renderSmoke();
   else renderQuit();
+}
+
+/* 右上角“烟 / 酒”：切换整个烟酒页的两个大视图 */
+function toggleYanView(){
+  S.yanView = S.yanView === 'drink' ? 'quit' : 'drink';
+  saveS();
+  renderQuitPage();
+  fitClock();
+}
+
+/* 烟的页面：切换戒烟计时 / 抽烟统计 */
+function setYanSmokeView(flag){
+  S.smokeView = !!flag;
+  saveS();
+  renderQuitPage();
+  fitClock();
+}
+function toggleSmokeView(){
+  setYanSmokeView(!S.smokeView);
 }
 
 /* ============================================================

@@ -47,8 +47,8 @@
           <small id="home-meal-copy">记录今天吃了什么</small>
         </button>
         <button class="home-card quit-card" data-action="goPage" data-args="[4]">
-          <span class="home-icon">戒</span><b>戒烟</b>
-          <small id="home-quit-copy">看看身体恢复进度</small>
+          <span class="home-icon">烟</span><b>烟酒</b>
+          <small id="home-quit-copy">戒烟戒酒，慢慢来</small>
         </button>
         <button class="home-card todo-card" data-action="goPage" data-args="[5]">
           <span class="home-icon">记</span><b>待办</b>
@@ -58,9 +58,9 @@
           <span class="home-icon">账</span><b>记账</b>
           <small id="home-ledger-copy">本月还没有记录</small>
         </button>
-        <button class="home-card alcohol-card" data-action="goPage" data-args="[8]">
-          <span class="home-icon">酒</span><b>酒记</b>
-          <small id="home-alcohol-copy">今天还没有记录</small>
+        <button class="home-card countdown-card" data-action="goPage" data-args="[8]">
+          <span class="home-icon">倒</span><b>倒计时</b>
+          <small id="home-countdown-copy">下一个日子</small>
         </button>
         <button class="home-card reminder-card" data-action="goPage" data-args="[7]">
           <span class="home-icon">醒</span><b>提醒</b>
@@ -84,7 +84,7 @@
       <div class="settings-group">
         <div class="settings-group-title">数据</div>
         <button class="settings-row" data-action="exportAppBackup">
-          <span><b>导出完整备份</b><small>训练、喝水、三餐、酒记、戒烟、待办、提醒和记账</small></span><em>导出 ›</em>
+          <span><b>导出完整备份</b><small>训练、喝水、三餐、烟酒、待办、提醒、记账和倒计时</small></span><em>导出 ›</em>
         </button>
         <button class="settings-row" data-action="chooseAppBackup">
           <span><b>恢复完整备份</b><small>使用之前导出的 JSON 备份文件</small></span><em>选择文件 ›</em>
@@ -116,15 +116,24 @@
       </div>
     </section>
 
-    <!-- ================= 戒烟页 ================= -->
+    <!-- ================= 烟酒页（戒烟 + 酒记） ================= -->
     <section class="page" id="p-quit">
       <div class="top">
-        <div class="brand" id="quit-brand"><span class="led"></span><span id="quit-brand-txt">戒烟</span></div>
+        <div class="brand"><span class="led"></span><span id="quit-brand-txt">烟酒</span></div>
         <div class="quit-top-actions">
           <span class="quit-record" id="quit-record" aria-live="polite"></span>
+          <button class="yan-pill" id="btn-yan-pill" type="button" data-action="toggleYanView" title="切换烟 / 酒" aria-label="切换烟酒">
+            <i class="yan-dot"></i><span id="yan-pill-txt">烟</span>
+          </button>
           <button class="breakdot" id="btn-break" aria-label="破戒"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M5.4 5.4 L18.6 18.6 M18.6 5.4 L5.4 18.6" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" fill="none"/></svg></button>
           <button class="iconbtn" id="btn-set" title="设置">&#8942;</button>
         </div>
+      </div>
+
+      <div class="yan-panel" id="yan-quit-panel">
+      <div class="yan-seg" id="yan-seg" aria-label="戒烟计时切换">
+        <button type="button" data-action="setYanSmokeView" data-args="[false]">戒烟计时</button>
+        <button type="button" data-action="setYanSmokeView" data-args="[true]">抽烟统计</button>
       </div>
 
       <div class="section-hero">
@@ -241,6 +250,76 @@
           <div class="smoke-note">破戒时自动 +1，可在 ⋮ 里调整</div>
         </div>
       </div>
+      </div>
+      </div>
+
+      <div class="yan-panel off" id="yan-drink-panel">
+        <div class="drink-panel-top"><span class="alcohol-top-date" id="alcohol-top-date"></span></div>
+        <div class="section-hero alcohol-hero">
+          <div class="section-kicker">本月饮酒</div>
+          <h1 class="section-title">喝到哪，记到哪</h1>
+          <div class="ledger-total alcohol-month-total"><span id="alcohol-month-grams">0.0</span><small>g</small></div>
+          <div class="alcohol-month-label">本月累计纯酒精</div>
+        </div>
+        <button class="alcohol-add" type="button" data-action="openAlcoholRecordForm">干杯</button>
+        <section class="alcohol-sobriety" aria-live="polite">
+          <div class="alcohol-sobriety-head">
+            <span class="alcohol-sobriety-label"><i></i>距上次饮酒</span>
+            <span class="alcohol-sobriety-chip"><b id="alcohol-sober-stage">等待第一次记录</b></span>
+          </div>
+          <div class="alcohol-sobriety-main">
+            <div class="alcohol-sobriety-dinfo">
+              <b class="alcohol-sobriety-duration" id="alcohol-sober-duration">还没有记录</b>
+              <p class="alcohol-sobriety-copy" id="alcohol-sober-copy">记录一次饮酒后，这里会从那个时间点开始计时。</p>
+            </div>
+            <div class="alcohol-sobriety-ring">
+              <svg viewBox="0 0 84 84" aria-hidden="true">
+                <defs>
+                  <linearGradient id="alcoholRingGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#9d7ca7"/>
+                    <stop offset="100%" stop-color="#d0a899"/>
+                  </linearGradient>
+                </defs>
+                <circle class="alcohol-ring-track" cx="42" cy="42" r="36"/>
+                <circle class="alcohol-ring-fill" id="alcohol-sober-ring" cx="42" cy="42" r="36" stroke-dasharray="226.19" stroke-dashoffset="226.19"/>
+              </svg>
+              <div class="alcohol-sobriety-ring-center"><b id="alcohol-sober-ring-pct">—</b><span>下一阶段</span></div>
+            </div>
+          </div>
+          <div class="alcohol-sobriety-next">
+            <span id="alcohol-sober-next-title">身体恢复节点</span>
+            <b id="alcohol-sober-next">20 分钟后 · 心率与循环逐步平稳</b>
+          </div>
+          <button class="alcohol-stage-link" type="button" data-action="openAlcoholRecoveryStages">查看全部身体状态</button>
+          <p class="alcohol-sobriety-note">恢复速度受饮酒量、体重、睡眠和饮食影响，这里展示的是常见恢复方向。</p>
+        </section>
+        <section class="alcohol-today-card">
+          <div class="alcohol-today-number">
+            <span>今日饮酒量</span>
+            <b><span id="alcohol-today-grams">0.0</span><small> g</small></b>
+          </div>
+          <div class="alcohol-knowledge">
+            <div><span>10–20g</span><p>可能开始放松，但反应速度和判断力已经在下降。</p></div>
+            <div><span>20–40g</span><p>协调、语言控制和距离判断更容易受到影响。</p></div>
+            <div><span>40–60g</span><p>恶心、步态不稳与记忆受损的风险进一步增加。</p></div>
+            <div><span>60g 以上</span><p>急性酒精中毒风险明显上升，应停止饮酒并留意意识状态。</p></div>
+          </div>
+          <p class="alcohol-knowledge-note">以上是单次摄入量的粗略参考，实际感受会因体重、进食、代谢和饮酒速度而不同。</p>
+        </section>
+        <details class="alcohol-today" id="alcohol-today-records">
+          <summary><span>今日记录</span><i>⌄</i></summary>
+          <div class="alcohol-list" id="alcohol-list"></div>
+        </details>
+        <section class="alcohol-calendar-card">
+          <div class="alcohol-calendar-head">
+            <button type="button" data-action="changeAlcoholCalendarMonth" data-args="[-1]" aria-label="上个月">‹</button>
+            <b id="alcohol-calendar-title"></b>
+            <button type="button" data-action="changeAlcoholCalendarMonth" data-args="[1]" aria-label="下个月">›</button>
+          </div>
+          <div class="alcohol-calendar-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+          <div class="alcohol-calendar-grid" id="alcohol-calendar-grid"></div>
+          <div class="alcohol-calendar-legend"><i></i>有饮酒记录，点日期查看</div>
+        </section>
       </div>
 
     </section>
@@ -487,80 +566,23 @@
       <p class="reminder-hint" id="reminder-hint">提醒只保存在这台设备上。</p>
     </section>
 
-    <!-- ================= 酒记 ================= -->
-    <section class="page" id="p-alcohol">
+    <!-- ================= 倒计时 ================= -->
+    <section class="page" id="p-countdown">
       <div class="top">
-        <div class="brand"><span class="led"></span>酒记</div>
-        <div class="alcohol-top-actions">
-          <span class="alcohol-top-date" id="alcohol-top-date"></span>
-          <button class="iconbtn" type="button" data-action="openAlcoholMenu" title="酒记菜单" aria-label="酒记菜单">⋯</button>
+        <div class="brand"><span class="led"></span>倒计时</div>
+        <button class="iconbtn" type="button" data-action="openCountdownMenu" title="倒计时菜单" aria-label="倒计时菜单">&#8942;</button>
+      </div>
+      <div class="section-hero countdown-hero">
+        <div class="section-kicker">下一个日子</div>
+        <h1 class="section-title">日子正在靠近</h1>
+        <p class="section-sub" id="countdown-hero-sub">把期待的日子，一个一个放进来。</p>
+        <div class="countdown-next" id="countdown-next" aria-live="polite">
+          <div class="countdown-next-num"><b id="countdown-next-days">--</b><span id="countdown-next-unit">天后</span></div>
+          <em id="countdown-next-name">还没有日子</em>
         </div>
       </div>
-      <div class="section-hero alcohol-hero">
-        <div class="section-kicker">本月饮酒</div>
-        <h1 class="section-title">喝到哪，记到哪</h1>
-        <div class="ledger-total alcohol-month-total"><span id="alcohol-month-grams">0.0</span><small>g</small></div>
-        <div class="alcohol-month-label">本月累计纯酒精</div>
-      </div>
-      <button class="alcohol-add" type="button" data-action="openAlcoholRecordForm">干杯</button>
-      <section class="alcohol-sobriety" aria-live="polite">
-        <div class="alcohol-sobriety-head">
-          <span class="alcohol-sobriety-label"><i></i>距上次饮酒</span>
-          <span class="alcohol-sobriety-chip"><b id="alcohol-sober-stage">等待第一次记录</b></span>
-        </div>
-        <div class="alcohol-sobriety-main">
-          <div class="alcohol-sobriety-dinfo">
-            <b class="alcohol-sobriety-duration" id="alcohol-sober-duration">还没有记录</b>
-            <p class="alcohol-sobriety-copy" id="alcohol-sober-copy">记录一次饮酒后，这里会从那个时间点开始计时。</p>
-          </div>
-          <div class="alcohol-sobriety-ring">
-            <svg viewBox="0 0 84 84" aria-hidden="true">
-              <defs>
-                <linearGradient id="alcoholRingGrad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#9d7ca7"/>
-                  <stop offset="100%" stop-color="#d0a899"/>
-                </linearGradient>
-              </defs>
-              <circle class="alcohol-ring-track" cx="42" cy="42" r="36"/>
-              <circle class="alcohol-ring-fill" id="alcohol-sober-ring" cx="42" cy="42" r="36" stroke-dasharray="226.19" stroke-dashoffset="226.19"/>
-            </svg>
-            <div class="alcohol-sobriety-ring-center"><b id="alcohol-sober-ring-pct">—</b><span>下一阶段</span></div>
-          </div>
-        </div>
-        <div class="alcohol-sobriety-next">
-          <span id="alcohol-sober-next-title">身体恢复节点</span>
-          <b id="alcohol-sober-next">20 分钟后 · 心率与循环逐步平稳</b>
-        </div>
-        <button class="alcohol-stage-link" type="button" data-action="openAlcoholRecoveryStages">查看全部身体状态</button>
-        <p class="alcohol-sobriety-note">恢复速度受饮酒量、体重、睡眠和饮食影响，这里展示的是常见恢复方向。</p>
-      </section>
-      <section class="alcohol-today-card">
-        <div class="alcohol-today-number">
-          <span>今日饮酒量</span>
-          <b><span id="alcohol-today-grams">0.0</span><small> g</small></b>
-        </div>
-        <div class="alcohol-knowledge">
-          <div><span>10–20g</span><p>可能开始放松，但反应速度和判断力已经在下降。</p></div>
-          <div><span>20–40g</span><p>协调、语言控制和距离判断更容易受到影响。</p></div>
-          <div><span>40–60g</span><p>恶心、步态不稳与记忆受损的风险进一步增加。</p></div>
-          <div><span>60g 以上</span><p>急性酒精中毒风险明显上升，应停止饮酒并留意意识状态。</p></div>
-        </div>
-        <p class="alcohol-knowledge-note">以上是单次摄入量的粗略参考，实际感受会因体重、进食、代谢和饮酒速度而不同。</p>
-      </section>
-      <details class="alcohol-today" id="alcohol-today-records">
-        <summary><span>今日记录</span><i>⌄</i></summary>
-        <div class="alcohol-list" id="alcohol-list"></div>
-      </details>
-      <section class="alcohol-calendar-card">
-        <div class="alcohol-calendar-head">
-          <button type="button" data-action="changeAlcoholCalendarMonth" data-args="[-1]" aria-label="上个月">‹</button>
-          <b id="alcohol-calendar-title"></b>
-          <button type="button" data-action="changeAlcoholCalendarMonth" data-args="[1]" aria-label="下个月">›</button>
-        </div>
-        <div class="alcohol-calendar-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
-        <div class="alcohol-calendar-grid" id="alcohol-calendar-grid"></div>
-        <div class="alcohol-calendar-legend"><i></i>有饮酒记录，点日期查看</div>
-      </section>
+      <div class="countdown-list" id="countdown-list"></div>
+      <button class="countdown-add" type="button" data-action="openCountdownAddForm">＋ 添加日子</button>
     </section>
 
     <!-- ================= 记账 ================= -->
@@ -680,11 +702,11 @@
     <button data-page-index="1" data-action="goPage" data-args="[1]" aria-label="训练"><span>练</span></button>
     <button data-page-index="2" data-action="goPage" data-args="[2]" aria-label="喝水"><span>水</span></button>
     <button data-page-index="3" data-action="goPage" data-args="[3]" aria-label="三餐"><span>饭</span></button>
-    <button data-page-index="4" data-action="goPage" data-args="[4]" aria-label="戒烟"><span>戒</span></button>
+    <button data-page-index="4" data-action="goPage" data-args="[4]" aria-label="烟酒"><span>烟</span></button>
     <button data-page-index="5" data-action="goPage" data-args="[5]" aria-label="待办"><span>记</span></button>
     <button data-page-index="6" data-action="goPage" data-args="[6]" aria-label="记账"><span>账</span></button>
-    <button data-page-index="8" data-action="goPage" data-args="[8]" aria-label="酒记"><span>酒</span></button>
     <button data-page-index="7" data-action="goPage" data-args="[7]" aria-label="提醒"><span>醒</span></button>
+    <button data-page-index="8" data-action="goPage" data-args="[8]" aria-label="倒计时"><span>倒</span></button>
   </nav>
 
 </div>

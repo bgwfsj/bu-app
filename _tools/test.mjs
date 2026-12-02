@@ -220,22 +220,22 @@ async function run() {
       goPage(0);
       moveByHorizontalSwipe(-1);
       var homeLocked = page === 0;
-      goPage(7);
+      goPage(8);
       moveByHorizontalSwipe(-1);
       var wrappedForward = page === 1;
       goPage(1);
       moveByHorizontalSwipe(1);
-      var wrappedBackward = page === 7;
+      var wrappedBackward = page === 8;
       goPage(5);
       moveByHorizontalSwipe(-1);
       var todoNext = page === 6 &&
         byId('page-pager').querySelector('button.on').textContent.trim() === '账';
       moveByHorizontalSwipe(-1);
-      var ledgerNext = page === 8 &&
-        byId('page-pager').querySelector('button.on').textContent.trim() === '酒';
-      moveByHorizontalSwipe(-1);
-      var alcoholNext = page === 7 &&
+      var reminderNext = page === 7 &&
         byId('page-pager').querySelector('button.on').textContent.trim() === '醒';
+      moveByHorizontalSwipe(-1);
+      var countdownNext = page === 8 &&
+        byId('page-pager').querySelector('button.on').textContent.trim() === '倒';
       var pagerLabels = Array.prototype.map.call(
         byId('page-pager').querySelectorAll('button'),
         function(btn){ return btn.textContent.trim(); }
@@ -265,8 +265,8 @@ async function run() {
         wrappedForward: wrappedForward,
         wrappedBackward: wrappedBackward,
         todoNext: todoNext,
-        ledgerNext: ledgerNext,
-        alcoholNext: alcoholNext,
+        reminderNext: reminderNext,
+        countdownNext: countdownNext,
         handledBack: handledBack,
         pagerLabels: pagerLabels,
         controlsSeparate: controlsSeparate,
@@ -282,13 +282,13 @@ async function run() {
       wrappedForward: true,
       wrappedBackward: true,
       todoNext: true,
-      ledgerNext: true,
-      alcoholNext: true,
+      reminderNext: true,
+      countdownNext: true,
       handledBack: true,
-      pagerLabels: ['练', '水', '饭', '戒', '记', '账', '酒', '醒'],
+      pagerLabels: ['练', '水', '饭', '烟', '记', '账', '醒', '倒'],
       controlsSeparate: true,
       quitRecordBesideBreak: true,
-      activeQuickLabel: '戒',
+      activeQuickLabel: '烟',
       homeFootnoteRemoved: true,
       dragOwnsHorizontalGesture: true,
       plainOwnsHorizontalGesture: false
@@ -670,10 +670,15 @@ async function run() {
     assert.equal(meals.allHomeCardsEqual, true);
 
     const alcohol = await evaluate(cdp, `(function(){
-      goPage(8);
-      var active = byId('p-alcohol').classList.contains('on') &&
-        document.body.dataset.page === 'alcohol';
+      S.yanView = 'drink';
+      saveS();
+      goPage(4);
+      var active = byId('p-quit').classList.contains('on') &&
+        document.body.dataset.page === 'quit' &&
+        !byId('yan-drink-panel').classList.contains('off') &&
+        byId('yan-quit-panel').classList.contains('off');
       var pagerLabel = byId('page-pager').querySelector('button.on').textContent.trim();
+      var pillLabel = byId('yan-pill-txt').textContent;
       var todayCollapsed = !byId('alcohol-today-records').open;
       var calculated = alcoholGramsFor(500, 4.5);
       openAlcoholRecordForm();
@@ -687,7 +692,7 @@ async function run() {
       var feedbackHasWarning = byId('sheet').querySelectorAll('.alcohol-feedback-tip').length === 1;
       closeSheet();
       var stored = JSON.parse(localStorage.getItem(ALKEY));
-      var knowledgeText = byId('p-alcohol').querySelector('.alcohol-knowledge').textContent;
+      var knowledgeText = byId('yan-drink-panel').querySelector('.alcohol-knowledge').textContent;
       var soberDuration = byId('alcohol-sober-duration').textContent.trim();
       var soberStage = byId('alcohol-sober-stage').textContent.trim();
       var soberRing = byId('alcohol-sober-ring');
@@ -721,7 +726,7 @@ async function run() {
       saveAlcoholBackfill();
       var backfillFeedback = byId('sheet').textContent;
       closeSheet();
-      openAlcoholMenu();
+      byId('btn-set').click();
       var menuBackfillLabel = byId('sheet').querySelector('[data-action="openAlcoholBackfillForm"] b').textContent.trim();
       closeSheet();
       var storedAfterBackfill = JSON.parse(localStorage.getItem(ALKEY));
@@ -731,6 +736,7 @@ async function run() {
       return {
         active: active,
         pagerLabel: pagerLabel,
+        pillLabel: pillLabel,
         todayCollapsed: todayCollapsed,
         calculated: calculated,
         preview: preview,
@@ -740,7 +746,7 @@ async function run() {
         summary: byId('alcohol-today-grams').textContent.trim(),
         monthSummary: byId('alcohol-month-grams').textContent.trim(),
         monthGrams: monthGrams,
-        knowledgeRows: byId('p-alcohol').querySelectorAll('.alcohol-knowledge div').length,
+        knowledgeRows: byId('yan-drink-panel').querySelectorAll('.alcohol-knowledge div').length,
         knowledgeHasBodyEffect: knowledgeText.indexOf('反应速度') >= 0 &&
           knowledgeText.indexOf('急性酒精中毒') >= 0,
         soberDuration: soberDuration,
@@ -748,8 +754,8 @@ async function run() {
         soberProgress: soberProgress,
         soberRingPct: soberRingPct,
         recoveryStageRows: recoveryStageRows,
-        recoveryStagesLabel: byId('p-alcohol').querySelector('[data-action="openAlcoholRecoveryStages"]').textContent.trim(),
-        menuLabel: byId('p-alcohol').querySelector('[data-action="openAlcoholMenu"]').textContent.trim(),
+        recoveryStagesLabel: byId('yan-drink-panel').querySelector('[data-action="openAlcoholRecoveryStages"]').textContent.trim(),
+        menuLabel: byId('btn-set').textContent.trim(),
         menuBackfillLabel: menuBackfillLabel,
         listRows: byId('alcohol-list').querySelectorAll('.alcohol-record').length,
         calendarFound: !!calendarRow,
@@ -758,12 +764,12 @@ async function run() {
         backfillType: backfilled && backfilled.type,
         backfillTime: backfilled && backfilled.time,
         backfillGrams: backfilled && backfilled.alcoholGrams,
-        backfillFeedback: backfillFeedback.indexOf('已补记') >= 0,
-        homeCopy: byId('home-alcohol-copy').textContent.trim()
+        backfillFeedback: backfillFeedback.indexOf('已补记') >= 0
       };
     })()`);
     assert.equal(alcohol.active, true);
-    assert.equal(alcohol.pagerLabel, '酒');
+    assert.equal(alcohol.pagerLabel, '烟');
+    assert.equal(alcohol.pillLabel, '酒');
     assert.equal(alcohol.todayCollapsed, true);
     assert.equal(alcohol.calculated, 17.75);
     assert.equal(alcohol.preview, '约 17.8 g 纯酒精');
@@ -781,7 +787,7 @@ async function run() {
     assert.match(alcohol.soberRingPct, /^\d+%$/);
     assert.equal(alcohol.recoveryStageRows, 7);
     assert.equal(alcohol.recoveryStagesLabel, '查看全部身体状态');
-    assert.equal(alcohol.menuLabel, '⋯');
+    assert.equal(alcohol.menuLabel, '⋮');
     assert.equal(alcohol.menuBackfillLabel, '补记饮酒记录');
     assert.equal(alcohol.listRows, 1);
     assert.equal(alcohol.calendarFound, true);
@@ -791,7 +797,85 @@ async function run() {
     assert.equal(alcohol.backfillTime, '20:15');
     assert.equal(alcohol.backfillGrams, 18.94);
     assert.equal(alcohol.backfillFeedback, true);
-    assert.equal(alcohol.homeCopy, '今天 17.8g 酒精');
+
+    const countdown = await evaluate(cdp, `(function(){
+      goPage(8);
+      var active = byId('p-countdown').classList.contains('on') &&
+        document.body.dataset.page === 'countdown';
+      var pagerLabel = byId('page-pager').querySelector('button.on').textContent.trim();
+      var defaults = countdownData.items.length;
+      var groups = countdownData.groups.length;
+      var chunjieSolar = countdownSolarDate({ calendar: 'lunar', month: 1, day: 1 }, 2026);
+      var lunarOk = chunjieSolar && chunjieSolar.year === 2026 &&
+        chunjieSolar.month === 2 && chunjieSolar.day === 17;
+      var now2026 = new Date(2026, 11, 2);
+      var festivalOcc = countdownOccurrence(
+        { id: 't1', name: '元旦', calendar: 'solar', month: 1, day: 1, groupId: 'festival' }, now2026);
+      var eventOcc = countdownOccurrence(
+        { id: 't2', name: '旧事件', calendar: 'solar', month: 1, day: 1, groupId: 'event' }, now2026);
+      var chunjieOcc = countdownOccurrence(
+        { id: 't3', name: '春节', calendar: 'lunar', month: 1, day: 1, groupId: 'festival' }, now2026);
+      var heroDays = byId('countdown-next-days').textContent.trim();
+      var heroHasNumber = /^[0-9]+$/.test(heroDays);
+      var listRows = byId('countdown-list').querySelectorAll('.cd-row').length;
+      var homeCopy = byId('home-countdown-copy').textContent.trim();
+      openCountdownAddForm();
+      byId('cd-name').value = '给妈妈过生日';
+      setCountdownGroup('birthday');
+      byId('cd-month').value = '12';
+      byId('cd-day').value = '28';
+      saveCountdownItem();
+      var afterAdd = countdownData.items.length;
+      var stored = JSON.parse(localStorage.getItem(COUNTDOWN_KEY));
+      var added = stored.items.filter(function(it){ return it.name === '给妈妈过生日'; })[0];
+      openCountdownGroups();
+      var groupRows = byId('sheet').querySelectorAll('.cd-group-list .settings-row').length;
+      closeSheet();
+      openCountdownGroupForm();
+      byId('cd-group-name').value = '纪念日';
+      setCountdownGroupKind('yearly');
+      saveCountdownGroup();
+      var groups2 = countdownData.groups.length;
+      var hasJinian = countdownData.groups.some(function(g){ return g.name === '纪念日'; });
+      toggleYanView();
+      var pillQuit = byId('yan-pill-txt').textContent;
+      var quitPanelVisible = !byId('yan-quit-panel').classList.contains('off');
+      toggleYanView();
+      var pillDrink = byId('yan-pill-txt').textContent;
+      return {
+        active: active, pagerLabel: pagerLabel,
+        defaults: defaults, groups: groups, lunarOk: lunarOk,
+        festivalDays: festivalOcc.days, festivalState: festivalOcc.state,
+        eventState: eventOcc.state, chunjieDays: chunjieOcc.days,
+        heroHasNumber: heroHasNumber, listRows: listRows, homeCopy: homeCopy,
+        heroDays: heroDays, heroUnit: byId('countdown-next-unit').textContent.trim(),
+        heroName: byId('countdown-next-name').textContent.trim(),
+        afterAdd: afterAdd, added: !!added, addedGroup: added && added.groupId,
+        groupRows: groupRows, groups2: groups2, hasJinian: hasJinian,
+        pillQuit: pillQuit, quitPanelVisible: quitPanelVisible, pillDrink: pillDrink
+      };
+    })()`);
+    assert.equal(countdown.active, true);
+    assert.equal(countdown.pagerLabel, '倒');
+    assert.equal(countdown.defaults, 9);
+    assert.equal(countdown.groups, 3);
+    assert.equal(countdown.lunarOk, true);
+    assert.equal(countdown.festivalDays, 30);
+    assert.equal(countdown.festivalState, 'future');
+    assert.equal(countdown.eventState, 'past');
+    assert.equal(countdown.chunjieDays, 66);
+    assert.equal(countdown.heroHasNumber, true, 'hero=' + countdown.heroDays + ' ' + countdown.heroUnit + ' ' + countdown.heroName);
+    assert.ok(countdown.listRows >= 9, 'listRows=' + countdown.listRows);
+    assert.ok(countdown.homeCopy.indexOf('下一个') >= 0 || countdown.homeCopy.indexOf('今天') >= 0);
+    assert.equal(countdown.afterAdd, 10);
+    assert.equal(countdown.added, true);
+    assert.equal(countdown.addedGroup, 'birthday');
+    assert.ok(countdown.groupRows >= 3);
+    assert.equal(countdown.groups2, 4);
+    assert.equal(countdown.hasJinian, true);
+    assert.equal(countdown.pillQuit, '烟');
+    assert.equal(countdown.quitPanelVisible, true);
+    assert.equal(countdown.pillDrink, '酒');
 
     const settingsPage = await evaluate(cdp, `(function(){
       var originalNative = window.AppNative;
@@ -808,7 +892,7 @@ async function run() {
       var honeycombApplied = document.querySelector('.home-grid').getAttribute('data-layout') === 'honeycomb' &&
         byId('home-layout-honeycomb-state').textContent.trim() === '使用中';
       var honeycombSaved = JSON.parse(localStorage.getItem(HOME_LAYOUT_KEY)) === 'honeycomb';
-      var alcoholHiddenInHoneycomb = getComputedStyle(document.querySelector('.alcohol-card')).display === 'none';
+      var countdownHiddenInHoneycomb = getComputedStyle(document.querySelector('.countdown-card')).display === 'none';
       var tileClip = getComputedStyle(document.querySelector('.home-grid .home-card')).clipPath.indexOf('polygon') === 0;
       var honeyGridRect = document.querySelector('.home-grid').getBoundingClientRect();
       var honeyCardRect = document.querySelector('.home-grid .home-card').getBoundingClientRect();
@@ -818,21 +902,21 @@ async function run() {
       var facetApplied = document.querySelector('.home-grid').getAttribute('data-layout') === 'facet' &&
         byId('home-layout-facet-state').textContent.trim() === '使用中';
       var facetClip = getComputedStyle(document.querySelector('.home-grid .home-card')).clipPath.indexOf('polygon') === 0;
-      var alcoholHiddenInFacet = getComputedStyle(document.querySelector('.alcohol-card')).display === 'none';
+      var countdownHiddenInFacet = getComputedStyle(document.querySelector('.countdown-card')).display === 'none';
       byId('btn-home-layout-classic').click();
       var classicRestored = document.querySelector('.home-grid').getAttribute('data-layout') === 'classic';
       var reminderCard = document.querySelector('.home-grid .reminder-card');
       var fitnessCard = document.querySelector('.home-grid .fitness-card');
-      var alcoholCard = document.querySelector('.home-grid .alcohol-card');
+      var countdownCard = document.querySelector('.home-grid .countdown-card');
       var reminderNormal = Math.abs(reminderCard.getBoundingClientRect().width - fitnessCard.getBoundingClientRect().width) < 1 &&
         Math.abs(reminderCard.getBoundingClientRect().height - fitnessCard.getBoundingClientRect().height) < 1;
-      var alcoholBesideReminder = alcoholCard.nextElementSibling === reminderCard &&
-        alcoholCard.getBoundingClientRect().left < reminderCard.getBoundingClientRect().left &&
-        Math.abs(alcoholCard.getBoundingClientRect().top - reminderCard.getBoundingClientRect().top) < 1 &&
-        alcoholCard.querySelector('.home-icon').textContent.trim() === '酒' &&
-        alcoholCard.querySelector('b').textContent.trim() === '酒记' &&
-        Math.abs(alcoholCard.getBoundingClientRect().width - reminderCard.getBoundingClientRect().width) < 1 &&
-        Math.abs(alcoholCard.getBoundingClientRect().height - reminderCard.getBoundingClientRect().height) < 1;
+      var countdownBesideReminder = countdownCard.nextElementSibling === reminderCard &&
+        countdownCard.getBoundingClientRect().left < reminderCard.getBoundingClientRect().left &&
+        Math.abs(countdownCard.getBoundingClientRect().top - reminderCard.getBoundingClientRect().top) < 1 &&
+        countdownCard.querySelector('.home-icon').textContent.trim() === '倒' &&
+        countdownCard.querySelector('b').textContent.trim() === '倒计时' &&
+        Math.abs(countdownCard.getBoundingClientRect().width - reminderCard.getBoundingClientRect().width) < 1 &&
+        Math.abs(countdownCard.getBoundingClientRect().height - reminderCard.getBoundingClientRect().height) < 1;
       var dataActions = byId('p-settings').querySelectorAll('[data-action="exportAppBackup"], [data-action="chooseAppBackup"]').length;
       var cleanupButton = byId('p-settings').querySelector('[data-action="requestCleanupOldBackups"]');
       cleanupButton.click();
@@ -852,15 +936,15 @@ async function run() {
         opened: opened,
         honeycombApplied: honeycombApplied,
         honeycombSaved: honeycombSaved,
-        alcoholHiddenInHoneycomb: alcoholHiddenInHoneycomb,
+        countdownHiddenInHoneycomb: countdownHiddenInHoneycomb,
         tileClip: tileClip,
         honeycombAdaptive: honeycombAdaptive,
         facetApplied: facetApplied,
         facetClip: facetClip,
-        alcoholHiddenInFacet: alcoholHiddenInFacet,
+        countdownHiddenInFacet: countdownHiddenInFacet,
         classicRestored: classicRestored,
         reminderNormal: reminderNormal,
-        alcoholBesideReminder: alcoholBesideReminder,
+        countdownBesideReminder: countdownBesideReminder,
         dataActions: dataActions,
         cleanupButton: !!cleanupButton,
         cleanupConfirmOpened: cleanupConfirmOpened,
@@ -878,22 +962,22 @@ async function run() {
       opened: true,
       honeycombApplied: true,
       honeycombSaved: true,
-      alcoholHiddenInHoneycomb: true,
+      countdownHiddenInHoneycomb: true,
       tileClip: true,
       honeycombAdaptive: true,
       facetApplied: true,
       facetClip: true,
-      alcoholHiddenInFacet: true,
+      countdownHiddenInFacet: true,
       classicRestored: true,
       reminderNormal: true,
-      alcoholBesideReminder: true,
+      countdownBesideReminder: true,
       dataActions: 2,
       cleanupButton: true,
       cleanupConfirmOpened: true,
       cleanupCalls: 1,
       aboutOpened: true,
-      changelogCount: 83,
-      aboutVersion: '6.0.24',
+      changelogCount: 84,
+      aboutVersion: '6.0.25',
       updateBackupExposed: true,
       updateCalls: 1,
       handledBack: true,
@@ -980,11 +1064,13 @@ async function run() {
 
     const smokeView = await evaluate(cdp, `(function(){
       var original = JSON.parse(JSON.stringify(S));
+      S.yanView = 'quit';
       S.smokeStart = Date.now() - 2 * 86400000 - 3600000;
       S.smokeCount = 5;
       S.smokeView = true;
       renderQuitPage();
       var brandSmoke = byId('quit-brand-txt').textContent;
+      var pillSmoke = byId('yan-pill-txt').textContent;
       var countText = byId('smoke-count').textContent;
       var metaText = byId('smoke-meta').textContent;
       var smokeVisible = !byId('smoke-textblock').classList.contains('off');
@@ -997,22 +1083,24 @@ async function run() {
       var startKept = S.smokeStart === startBefore;
       toggleSmokeView();
       var brandQuit = byId('quit-brand-txt').textContent;
+      var pillQuit = byId('yan-pill-txt').textContent;
       var smokeHidden = byId('smoke-textblock').classList.contains('off');
       var quitVisible = !byId('quit-textblock').classList.contains('off');
       toggleSmokeView();
-      var backToSmoke = byId('quit-brand-txt').textContent;
+      var backToSmoke = byId('yan-pill-txt').textContent;
       S = original;
       saveS();
       renderQuitPage();
       return {
-        brandSmoke: brandSmoke, countText: countText, metaText: metaText,
+        brandSmoke: brandSmoke, pillSmoke: pillSmoke, countText: countText, metaText: metaText,
         smokeVisible: smokeVisible, quitHidden: quitHidden, recordTop: recordTop,
         beforeBreak: beforeBreak, afterBreak: afterBreak, startKept: startKept,
-        brandQuit: brandQuit, smokeHidden: smokeHidden, quitVisible: quitVisible,
+        brandQuit: brandQuit, pillQuit: pillQuit, smokeHidden: smokeHidden, quitVisible: quitVisible,
         backToSmoke: backToSmoke
       };
     })()`);
-    assert.equal(smokeView.brandSmoke, '烟');
+    assert.equal(smokeView.brandSmoke, '烟酒');
+    assert.equal(smokeView.pillSmoke, '烟');
     assert.equal(smokeView.countText, '5');
     assert.ok(smokeView.metaText.indexOf('平均每天') >= 0);
     assert.equal(smokeView.smokeVisible, true);
@@ -1020,7 +1108,8 @@ async function run() {
     assert.ok(smokeView.recordTop.indexOf('共 5 根') >= 0);
     assert.equal(smokeView.afterBreak, smokeView.beforeBreak + 1);
     assert.equal(smokeView.startKept, true);
-    assert.equal(smokeView.brandQuit, '戒烟');
+    assert.equal(smokeView.brandQuit, '烟酒');
+    assert.equal(smokeView.pillQuit, '烟');
     assert.equal(smokeView.smokeHidden, true);
     assert.equal(smokeView.quitVisible, true);
     assert.equal(smokeView.backToSmoke, '烟');
@@ -2097,6 +2186,7 @@ async function run() {
       saveLedgerState();
       saveMealState();
       saveAlcoholState();
+      saveCountdownState();
       setHomeLayout('facet');
       var backup = appBackupPayload();
       backup.data.water.dailyGoal = 2600;
@@ -2114,6 +2204,7 @@ async function run() {
       var ledger = JSON.parse(localStorage.getItem('ledger_app_v1'));
       var meals = JSON.parse(localStorage.getItem('meals_app_v1'));
       var alcohol = JSON.parse(localStorage.getItem('alcohol_app_v1'));
+      var countdown = JSON.parse(localStorage.getItem('countdown_app_v1'));
       var quit = JSON.parse(localStorage.getItem('quit_app_v1'));
       var previous = JSON.parse(localStorage.getItem('bu_pre_restore_v1'));
       return {
@@ -2127,11 +2218,13 @@ async function run() {
         ledgerRecords: ledger.books.reduce(function(sum, book){ return sum + book.records.length; }, 0),
         mealRecords: meals.records.length,
         alcoholRecords: alcohol.records.length,
+        countdownItems: countdown.items.length,
         quitDate: quit.quitDate,
         previousGoal: previous.data.water.dailyGoal,
         previousReminders: previous.data.reminders.items.length,
         previousMeals: previous.data.meals.records.length,
         previousAlcohol: previous.data.alcohol.records.length,
+        previousCountdown: previous.data.countdown.items.length,
         previousHomeLayout: previous.data.settings.homeLayout,
         previousReminderArchived: previous.data.reminders.archived.length,
         previousTodoArchived: previous.data.todo.archived.length
@@ -2147,11 +2240,13 @@ async function run() {
     assert.equal(restored.ledgerRecords, 118);
     assert.equal(restored.mealRecords, 4);
     assert.equal(restored.alcoholRecords, 2);
+    assert.equal(restored.countdownItems, 10);
     assert.ok(restored.quitDate > 0);
     assert.equal(restored.previousGoal, 2345);
     assert.equal(restored.previousReminders, 8);
     assert.equal(restored.previousMeals, 4);
     assert.equal(restored.previousAlcohol, 2);
+    assert.equal(restored.previousCountdown, 10);
     assert.equal(restored.previousHomeLayout, 'facet');
     assert.equal(restored.previousReminderArchived, 1);
     assert.equal(restored.previousTodoArchived, 2);

@@ -39,6 +39,7 @@ function boot(){
   initWater();
   initMeals();
   initAlcohol();
+  initCountdown();
   initTodo();
   initReminder();
   initLedger();
@@ -49,7 +50,7 @@ function boot(){
   setInterval(function(){
     paintLiveTimers();
     paintMealCountdown();
-    if (page === 8) renderAlcoholSobriety();
+    if (page === 4 && S.yanView === 'drink') renderAlcoholSobriety();
   }, 1000);
   // 跨天检查（喝水）
   setInterval(function(){
@@ -61,7 +62,8 @@ function boot(){
     if (todoData && page === 5) renderTodoPage();
     if (mealData && page === 3) renderMealPage();
     if (reminderData && page === 7) renderReminderPage();
-    if (alcoholData && page === 8) renderAlcoholPage();
+    if (alcoholData && page === 4 && S.yanView === 'drink') renderAlcoholPage();
+    if (countdownData && page === 8) renderCountdownPage();
     checkTodoReminder();
   }, 30000);
 }

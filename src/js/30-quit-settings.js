@@ -30,16 +30,11 @@ function doBreak(){
   toast('已重置，从现在重新开始 · 抽烟 +1');
 }
 
-byId('btn-set').addEventListener('click', openQuitMenu);
-
-/* 左上角“戒烟 / 烟”：在两个视图之间切换 */
-function toggleSmokeView(){
-  S.smokeView = !S.smokeView;
-  saveS();
-  renderQuitPage();
-  fitClock();
+function openYanMenu(){
+  if (S.yanView === 'drink') openAlcoholMenu();
+  else openQuitMenu();
 }
-byId('quit-brand').addEventListener('click', toggleSmokeView);
+byId('btn-set').addEventListener('click', openYanMenu);
 
 /* 戒烟右上角 ⋮：时间皮肤 + 设置起始时间 */
 function openQuitMenu(){

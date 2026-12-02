@@ -1,11 +1,9 @@
-/* ---------- 酒记 ---------- */
-body[data-page="alcohol"]::before{
+/* ---------- 酒记（烟酒页里的酒视图） ---------- */
+body[data-page="quit"][data-yan="drink"]::before{
   background:
     radial-gradient(70% 42% at 30% -5%,rgba(123,86,148,.13),transparent 68%),
     radial-gradient(52% 38% at 92% 102%,rgba(188,137,84,.08),transparent 70%);
 }
-.alcohol-top-actions{display:flex;align-items:center;gap:7px}
-.alcohol-top-date{font:10px var(--font-mono);color:#99a5a6}
 .alcohol-hero{margin-bottom:14px}
 .alcohol-month-total{
   margin-top:8px;color:#29242d
