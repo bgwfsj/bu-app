@@ -186,18 +186,10 @@ body[data-page="water"] .section-kicker{color:var(--acc2)}
 /* ---------- 烟酒：烟 / 酒 两个大视图 ---------- */
 .yan-panel{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
 .yan-panel.off{display:none}
-.yan-pill{
-  display:flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;
-  border:1px solid rgba(10,168,122,.22);background:rgba(255,255,255,.74);color:#2f7d62;
-  font-size:12px;letter-spacing:.08em;cursor:pointer;transition:.2s
-}
-.yan-pill:active{transform:scale(.96);background:rgba(255,255,255,.95)}
-.yan-dot{
-  width:6px;height:6px;border-radius:50%;background:var(--acc);
-  box-shadow:0 0 0 3px rgba(10,168,122,.12),0 0 8px rgba(10,168,122,.5);
-  animation:yanPulse 2.6s ease-in-out infinite
-}
-@keyframes yanPulse{0%,100%{opacity:.55}50%{opacity:1}}
+.yan-brand{cursor:pointer;position:relative;user-select:none;transition:opacity .2s}
+.yan-brand:active{opacity:.7}
+.yan-brand .yan-hint{font-size:10.5px;letter-spacing:.04em;color:#8b9aa6;margin-left:3px;white-space:nowrap;animation:yanHint 2.6s ease-in-out infinite}
+@keyframes yanHint{0%,100%{opacity:.5}50%{opacity:1}}
 .yan-seg{
   flex:0 0 auto;display:flex;margin:8px 0 0;padding:3px;border-radius:12px;
   border:1px solid var(--line2);background:rgba(255,255,255,.62)

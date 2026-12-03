@@ -59,7 +59,7 @@
           <small id="home-ledger-copy">本月还没有记录</small>
         </button>
         <button class="home-card countdown-card" data-action="goPage" data-args="[8]">
-          <span class="home-icon">倒</span><b>倒计时</b>
+          <span class="home-icon">盼</span><b>期盼</b>
           <small id="home-countdown-copy">下一个日子</small>
         </button>
         <button class="home-card reminder-card" data-action="goPage" data-args="[7]">
@@ -84,7 +84,7 @@
       <div class="settings-group">
         <div class="settings-group-title">数据</div>
         <button class="settings-row" data-action="exportAppBackup">
-          <span><b>导出完整备份</b><small>训练、喝水、三餐、烟酒、待办、提醒、记账和倒计时</small></span><em>导出 ›</em>
+          <span><b>导出完整备份</b><small>训练、喝水、三餐、烟酒、待办、提醒、记账和期盼</small></span><em>导出 ›</em>
         </button>
         <button class="settings-row" data-action="chooseAppBackup">
           <span><b>恢复完整备份</b><small>使用之前导出的 JSON 备份文件</small></span><em>选择文件 ›</em>
@@ -119,12 +119,11 @@
     <!-- ================= 烟酒页（戒烟 + 酒记） ================= -->
     <section class="page" id="p-quit">
       <div class="top">
-        <div class="brand"><span class="led"></span><span id="quit-brand-txt">烟酒</span></div>
+        <div class="brand yan-brand" data-action="toggleYanView" role="button" tabindex="0" title="点击切换 烟 / 酒">
+          <span class="led"></span><span id="quit-brand-txt">烟</span><small class="yan-hint" id="yan-hint">轻触</small>
+        </div>
         <div class="quit-top-actions">
           <span class="quit-record" id="quit-record" aria-live="polite"></span>
-          <button class="yan-pill" id="btn-yan-pill" type="button" data-action="toggleYanView" title="切换烟 / 酒" aria-label="切换烟酒">
-            <i class="yan-dot"></i><span id="yan-pill-txt">烟</span>
-          </button>
           <button class="breakdot" id="btn-break" aria-label="破戒"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M5.4 5.4 L18.6 18.6 M18.6 5.4 L5.4 18.6" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" fill="none"/></svg></button>
           <button class="iconbtn" id="btn-set" title="设置">&#8942;</button>
         </div>
@@ -569,8 +568,11 @@
     <!-- ================= 倒计时 ================= -->
     <section class="page" id="p-countdown">
       <div class="top">
-        <div class="brand"><span class="led"></span>倒计时</div>
-        <button class="iconbtn" type="button" data-action="openCountdownMenu" title="倒计时菜单" aria-label="倒计时菜单">&#8942;</button>
+        <div class="brand"><span class="led"></span>期盼</div>
+        <div class="countdown-top-actions">
+          <button class="cd-add-top" type="button" data-action="openCountdownAddForm" title="添加日子">＋ 添加日子</button>
+          <button class="iconbtn" type="button" data-action="openCountdownMenu" title="期盼菜单" aria-label="期盼菜单">&#8942;</button>
+        </div>
       </div>
       <div class="section-hero countdown-hero">
         <div class="section-kicker">下一个日子</div>
@@ -582,7 +584,10 @@
         </div>
       </div>
       <div class="countdown-list" id="countdown-list"></div>
-      <button class="countdown-add" type="button" data-action="openCountdownAddForm">＋ 添加日子</button>
+      <details class="cd-hidden" id="cd-hidden" style="display:none">
+        <summary>收起来的日子</summary>
+        <div class="cd-hidden-list" id="cd-hidden-list"></div>
+      </details>
     </section>
 
     <!-- ================= 记账 ================= -->
@@ -706,7 +711,7 @@
     <button data-page-index="5" data-action="goPage" data-args="[5]" aria-label="待办"><span>记</span></button>
     <button data-page-index="6" data-action="goPage" data-args="[6]" aria-label="记账"><span>账</span></button>
     <button data-page-index="7" data-action="goPage" data-args="[7]" aria-label="提醒"><span>醒</span></button>
-    <button data-page-index="8" data-action="goPage" data-args="[8]" aria-label="倒计时"><span>倒</span></button>
+    <button data-page-index="8" data-action="goPage" data-args="[8]" aria-label="期盼"><span>盼</span></button>
   </nav>
 
 </div>

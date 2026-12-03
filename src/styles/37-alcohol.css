@@ -148,6 +148,7 @@ body[data-page="quit"][data-yan="drink"]::before{
 }
 .alcohol-type-grid button.on{border-color:rgba(119,96,143,.3);background:rgba(119,96,143,.08);color:#71557f}
 .alcohol-form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.alcohol-form-row.three{grid-template-columns:1fr 1fr 1fr}
 .alcohol-form-row .todo-form-input{margin-bottom:12px}
 .alcohol-form-preview{
   margin:1px 0 13px;padding:11px 12px;border-radius:11px;background:#f6f3f7;border:1px solid rgba(119,96,143,.1)

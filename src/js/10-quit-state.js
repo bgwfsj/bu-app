@@ -38,15 +38,15 @@ function normalizeSmokeState(){
 }
 
 function renderQuitPage(){
-  var pillTxt = byId('yan-pill-txt');
-  if (pillTxt) pillTxt.textContent = S.yanView === 'drink' ? '酒' : '烟';
   var quitPanel = byId('yan-quit-panel');
   var drinkPanel = byId('yan-drink-panel');
   if (quitPanel) quitPanel.classList.toggle('off', S.yanView === 'drink');
   if (drinkPanel) drinkPanel.classList.toggle('off', S.yanView !== 'drink');
   document.body.dataset.yan = S.yanView;
   var brand = byId('quit-brand-txt');
-  if (brand) brand.textContent = '烟酒';
+  if (brand) brand.textContent = S.yanView === 'drink' ? '酒' : '烟';
+  var yanHint = byId('yan-hint');
+  if (yanHint) yanHint.textContent = '轻触';
   var breakBtn = byId('btn-break');
   if (breakBtn) breakBtn.hidden = S.yanView === 'drink';
   var recordBox = byId('quit-record');

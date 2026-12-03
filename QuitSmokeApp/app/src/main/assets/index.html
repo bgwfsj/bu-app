@@ -197,18 +197,10 @@ body[data-page="water"] .section-kicker{color:var(--acc2)}
 /* ---------- 烟酒：烟 / 酒 两个大视图 ---------- */
 .yan-panel{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
 .yan-panel.off{display:none}
-.yan-pill{
-  display:flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;
-  border:1px solid rgba(10,168,122,.22);background:rgba(255,255,255,.74);color:#2f7d62;
-  font-size:12px;letter-spacing:.08em;cursor:pointer;transition:.2s
-}
-.yan-pill:active{transform:scale(.96);background:rgba(255,255,255,.95)}
-.yan-dot{
-  width:6px;height:6px;border-radius:50%;background:var(--acc);
-  box-shadow:0 0 0 3px rgba(10,168,122,.12),0 0 8px rgba(10,168,122,.5);
-  animation:yanPulse 2.6s ease-in-out infinite
-}
-@keyframes yanPulse{0%,100%{opacity:.55}50%{opacity:1}}
+.yan-brand{cursor:pointer;position:relative;user-select:none;transition:opacity .2s}
+.yan-brand:active{opacity:.7}
+.yan-brand .yan-hint{font-size:10.5px;letter-spacing:.04em;color:#8b9aa6;margin-left:3px;white-space:nowrap;animation:yanHint 2.6s ease-in-out infinite}
+@keyframes yanHint{0%,100%{opacity:.5}50%{opacity:1}}
 .yan-seg{
   flex:0 0 auto;display:flex;margin:8px 0 0;padding:3px;border-radius:12px;
   border:1px solid var(--line2);background:rgba(255,255,255,.62)
@@ -1277,6 +1269,7 @@ body[data-page="quit"][data-yan="drink"]::before{
 }
 .alcohol-type-grid button.on{border-color:rgba(119,96,143,.3);background:rgba(119,96,143,.08);color:#71557f}
 .alcohol-form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.alcohol-form-row.three{grid-template-columns:1fr 1fr 1fr}
 .alcohol-form-row .todo-form-input{margin-bottom:12px}
 .alcohol-form-preview{
   margin:1px 0 13px;padding:11px 12px;border-radius:11px;background:#f6f3f7;border:1px solid rgba(119,96,143,.1)
@@ -1328,6 +1321,13 @@ body[data-page="countdown"]::before{
   letter-spacing:.1em;color:#3e6d86
 }
 .countdown-list{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+.countdown-top-actions{display:flex;align-items:center;gap:8px}
+.cd-add-top{
+  display:flex;align-items:center;height:28px;padding:0 11px;border-radius:999px;
+  border:1px solid rgba(11,142,214,.22);background:rgba(255,255,255,.72);
+  color:#2b7f9e;font-size:11.5px;letter-spacing:.06em;cursor:pointer;transition:.2s
+}
+.cd-add-top:active{transform:scale(.96);background:rgba(255,255,255,.95)}
 .cd-row{
   display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:12px;
   padding:12px 14px;border-radius:14px;border:1px solid var(--line2);
@@ -1355,12 +1355,27 @@ body[data-page="countdown"]::before{
   padding:30px 12px;text-align:center;border:1px dashed var(--line);border-radius:14px;
   color:#9aabb5;font-size:11px;line-height:1.8
 }
-.countdown-add{
-  flex:0 0 auto;width:100%;height:46px;border-radius:13px;
-  border:1px solid rgba(11,142,214,.28);background:rgba(255,255,255,.82);
-  color:#2b7f9e;font-size:13px;letter-spacing:.16em;cursor:pointer;transition:.2s
+.cd-hidden{
+  margin:2px 0 14px;border:1px dashed rgba(11,142,214,.18);border-radius:13px;
+  background:rgba(255,255,255,.46);overflow:hidden
 }
-.countdown-add:active{background:rgba(255,255,255,.98);transform:scale(.985)}
+.cd-hidden summary{
+  padding:11px 14px;font-size:11px;letter-spacing:.1em;color:#6f8ea2;
+  cursor:pointer;user-select:none;list-style:none;display:flex;align-items:center;gap:7px
+}
+.cd-hidden summary::before{
+  content:'▾';font-size:9px;color:#8fa7b4;transition:.2s
+}
+.cd-hidden[open] summary::before{transform:rotate(180deg)}
+.cd-hidden-list{display:flex;flex-direction:column;gap:8px;padding:0 10px 12px}
+.cd-hidden-list .cd-row{background:rgba(255,255,255,.6)}
+.cd-hidden-list .cd-row.past{opacity:.5}
+.cd-flag-pick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 12px}
+.cd-flag-pick button{
+  height:36px;border-radius:9px;border:1px solid var(--line);background:#f8fafb;
+  color:#5d7588;font-size:11px;letter-spacing:.08em;cursor:pointer;transition:.2s
+}
+.cd-flag-pick button.on{border-color:rgba(11,142,214,.32);background:rgba(11,142,214,.08);color:#2b7f9e}
 .cd-group-pick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
 .cd-group-pick button{
   display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:9px;
@@ -1865,7 +1880,7 @@ body[data-page="fitness"]::before{
           <small id="home-ledger-copy">本月还没有记录</small>
         </button>
         <button class="home-card countdown-card" data-action="goPage" data-args="[8]">
-          <span class="home-icon">倒</span><b>倒计时</b>
+          <span class="home-icon">盼</span><b>期盼</b>
           <small id="home-countdown-copy">下一个日子</small>
         </button>
         <button class="home-card reminder-card" data-action="goPage" data-args="[7]">
@@ -1890,7 +1905,7 @@ body[data-page="fitness"]::before{
       <div class="settings-group">
         <div class="settings-group-title">数据</div>
         <button class="settings-row" data-action="exportAppBackup">
-          <span><b>导出完整备份</b><small>训练、喝水、三餐、烟酒、待办、提醒、记账和倒计时</small></span><em>导出 ›</em>
+          <span><b>导出完整备份</b><small>训练、喝水、三餐、烟酒、待办、提醒、记账和期盼</small></span><em>导出 ›</em>
         </button>
         <button class="settings-row" data-action="chooseAppBackup">
           <span><b>恢复完整备份</b><small>使用之前导出的 JSON 备份文件</small></span><em>选择文件 ›</em>
@@ -1925,12 +1940,11 @@ body[data-page="fitness"]::before{
     <!-- ================= 烟酒页（戒烟 + 酒记） ================= -->
     <section class="page" id="p-quit">
       <div class="top">
-        <div class="brand"><span class="led"></span><span id="quit-brand-txt">烟酒</span></div>
+        <div class="brand yan-brand" data-action="toggleYanView" role="button" tabindex="0" title="点击切换 烟 / 酒">
+          <span class="led"></span><span id="quit-brand-txt">烟</span><small class="yan-hint" id="yan-hint">轻触</small>
+        </div>
         <div class="quit-top-actions">
           <span class="quit-record" id="quit-record" aria-live="polite"></span>
-          <button class="yan-pill" id="btn-yan-pill" type="button" data-action="toggleYanView" title="切换烟 / 酒" aria-label="切换烟酒">
-            <i class="yan-dot"></i><span id="yan-pill-txt">烟</span>
-          </button>
           <button class="breakdot" id="btn-break" aria-label="破戒"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M5.4 5.4 L18.6 18.6 M18.6 5.4 L5.4 18.6" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" fill="none"/></svg></button>
           <button class="iconbtn" id="btn-set" title="设置">&#8942;</button>
         </div>
@@ -2375,8 +2389,11 @@ body[data-page="fitness"]::before{
     <!-- ================= 倒计时 ================= -->
     <section class="page" id="p-countdown">
       <div class="top">
-        <div class="brand"><span class="led"></span>倒计时</div>
-        <button class="iconbtn" type="button" data-action="openCountdownMenu" title="倒计时菜单" aria-label="倒计时菜单">&#8942;</button>
+        <div class="brand"><span class="led"></span>期盼</div>
+        <div class="countdown-top-actions">
+          <button class="cd-add-top" type="button" data-action="openCountdownAddForm" title="添加日子">＋ 添加日子</button>
+          <button class="iconbtn" type="button" data-action="openCountdownMenu" title="期盼菜单" aria-label="期盼菜单">&#8942;</button>
+        </div>
       </div>
       <div class="section-hero countdown-hero">
         <div class="section-kicker">下一个日子</div>
@@ -2388,7 +2405,10 @@ body[data-page="fitness"]::before{
         </div>
       </div>
       <div class="countdown-list" id="countdown-list"></div>
-      <button class="countdown-add" type="button" data-action="openCountdownAddForm">＋ 添加日子</button>
+      <details class="cd-hidden" id="cd-hidden" style="display:none">
+        <summary>收起来的日子</summary>
+        <div class="cd-hidden-list" id="cd-hidden-list"></div>
+      </details>
     </section>
 
     <!-- ================= 记账 ================= -->
@@ -2512,7 +2532,7 @@ body[data-page="fitness"]::before{
     <button data-page-index="5" data-action="goPage" data-args="[5]" aria-label="待办"><span>记</span></button>
     <button data-page-index="6" data-action="goPage" data-args="[6]" aria-label="记账"><span>账</span></button>
     <button data-page-index="7" data-action="goPage" data-args="[7]" aria-label="提醒"><span>醒</span></button>
-    <button data-page-index="8" data-action="goPage" data-args="[8]" aria-label="倒计时"><span>倒</span></button>
+    <button data-page-index="8" data-action="goPage" data-args="[8]" aria-label="期盼"><span>盼</span></button>
   </nav>
 
 </div>
@@ -2695,6 +2715,7 @@ var APP_ACTION_NAMES = {
   openCountdownGroupForm: true,
   setCountdownCalendar: true,
   setCountdownGroup: true,
+  toggleCountdownFlag: true,
   setCountdownGroupKind: true,
   saveCountdownItem: true,
   deleteCountdownItem: true,
@@ -3022,7 +3043,7 @@ function receiveAppBackup(text){
     return;
   }
   appConfirm(
-    '恢复备份会覆盖这台设备现有的训练、喝水、三餐、烟酒、待办、提醒、记账、倒计时和首页样式设置。建议先导出一份当前备份。',
+    '恢复备份会覆盖这台设备现有的训练、喝水、三餐、烟酒、待办、提醒、记账、期盼和首页样式设置。建议先导出一份当前备份。',
     function(){
       storeSet('bu_pre_restore_v1', appBackupPayload());
       storeSet(AKEY, payload.data.quit || { quitDate: 0 });
@@ -3050,6 +3071,7 @@ byId('mask').addEventListener('click', closeSheet);
    应用版本记录
    ============================================================ */
 var APP_CHANGELOG = [
+  { version: '6.1.0', date: '2026-12-03', changes: ['“期盼”页添加日子移到右上角，底部大按钮移除。', '日子支持置顶：置顶的日子固定显示在最上方，标签标注“置顶”；其余日子照常按时间先后排列。', '日子支持“收起来”：收起的日子从主列表移到底部“收起来的 N 个日子”折叠列表，首页最近日子不再统计它。', '修复农历日期命名（如春节显示“农历 正月初一”，不再出现“正月初正”），修复公历日期月份显示错误。', '“烟酒”页左上角改为“绿点 烟 / 绿点 酒”＋“轻触”，点击切换烟酒视图。'] },
   { version: '6.0.25', date: '2026-12-02', changes: ['“戒烟”与“酒记”合并为“烟酒”：进入默认显示戒烟视图，右上角“绿点 烟 / 绿点 酒”一键切换，酒记整体保留原功能。', '戒烟视图上方新增分段切换（戒烟计时 / 抽烟统计），不再依赖点品牌切换。', '原“酒记”页改为“倒计时”页：默认显示元旦、春节、清明、五一、十一、圣诞、万圣、端午、中秋九个节日（春节/端午/中秋按农历）；可添加公历或农历的日子，必须选择分组。', '倒计时分组：默认节日、生日、事件，可新增/改名/删除；分组分“每年倒计时”和“仅一次”，每年组过完自动算下一年，仅一次组显示“N 天前”。', '首页副文案显示最近一个倒计时；底部导航顺序调整为：练、水、饭、烟、记、账、醒、倒。'] },
   { version: '6.0.24', date: '2026-12-02', changes: ['记账页“月度总览 · 全部事件”默认折叠，只显示标题行，点一下才展开月份列表。'] },
   { version: '6.0.23', date: '2026-11-26', changes: ['三餐记录选菜优化：吃过次数最多的 5 道菜默认直接展开显示，其余菜折叠在“其他 N 道菜”里，展开后选中菜品不会收起折叠状态；菜单不足 5 道时全部直接显示。'] },
@@ -3415,15 +3437,15 @@ function normalizeSmokeState(){
 }
 
 function renderQuitPage(){
-  var pillTxt = byId('yan-pill-txt');
-  if (pillTxt) pillTxt.textContent = S.yanView === 'drink' ? '酒' : '烟';
   var quitPanel = byId('yan-quit-panel');
   var drinkPanel = byId('yan-drink-panel');
   if (quitPanel) quitPanel.classList.toggle('off', S.yanView === 'drink');
   if (drinkPanel) drinkPanel.classList.toggle('off', S.yanView !== 'drink');
   document.body.dataset.yan = S.yanView;
   var brand = byId('quit-brand-txt');
-  if (brand) brand.textContent = '烟酒';
+  if (brand) brand.textContent = S.yanView === 'drink' ? '酒' : '烟';
+  var yanHint = byId('yan-hint');
+  if (yanHint) yanHint.textContent = '轻触';
   var breakBtn = byId('btn-break');
   if (breakBtn) breakBtn.hidden = S.yanView === 'drink';
   var recordBox = byId('quit-record');
@@ -6014,14 +6036,18 @@ function cdLunarToSolar(year, month, day, isLeap){
 }
 
 var CD_LUNAR_MONTH_NAMES = ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'];
-var CD_LUNAR_DAY_PREFIX = ['初', '十', '廿', '三'];
+var CD_LUNAR_DAY_UNITS = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
 function cdLunarDateLabel(month, day){
   var mName = CD_LUNAR_MONTH_NAMES[month] || (month + '月');
   var dName;
   if (day === 10) dName = '初十';
   else if (day === 20) dName = '二十';
   else if (day === 30) dName = '三十';
-  else dName = CD_LUNAR_DAY_PREFIX[Math.floor(day / 10)] + CD_LUNAR_MONTH_NAMES[day % 10];
+  else {
+    var tens = Math.floor(day / 10);
+    var ones = day % 10;
+    dName = (tens === 0 ? '初' : (tens === 1 ? '十' : '廿')) + CD_LUNAR_DAY_UNITS[ones];
+  }
   return '农历 ' + mName + '月' + dName;
 }
 
@@ -6029,6 +6055,9 @@ var countdownData = null;
 var countdownDraftCalendar = 'solar';
 var countdownDraftGroupId = 'festival';
 var countdownDraftGroupKind = 'yearly';
+var countdownDraftYear = 0;
+var countdownDraftPinned = false;
+var countdownDraftHidden = false;
 var countdownEditingItemId = null;
 var countdownEditingGroupId = null;
 
@@ -6069,8 +6098,11 @@ function normalizeCountdownState(data){
         calendar: item.calendar === 'lunar' ? 'lunar' : 'solar',
         month: Math.round(item.month),
         day: Math.round(item.day),
+        year: Number(item.year) >= 1900 && Number(item.year) <= 2100 ? Math.round(Number(item.year)) : 0,
         groupId: groupOk ? item.groupId : out.groups[0].id,
-        builtin: !!item.builtin
+        builtin: !!item.builtin,
+        pinned: !!item.pinned,
+        hidden: !!item.hidden
       };
     });
   }
@@ -6106,7 +6138,8 @@ function countdownOccurrence(item, now){
   var group = countdownGroupMeta(item.groupId);
   var yearly = !group || group.kind === 'yearly';
   var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  var start = countdownSolarDate(item, now.getFullYear());
+  var year = yearly ? now.getFullYear() : (Number(item.year) || now.getFullYear());
+  var start = countdownSolarDate(item, year);
   if (!start) {
     if (!yearly) return null;
     var nextYear = countdownSolarDate(item, now.getFullYear() + 1);
@@ -6132,14 +6165,42 @@ function countdownOccurrence(item, now){
 }
 
 function countdownDateLabel(item, date){
-  if (item.calendar === 'lunar') return cdLunarDateLabel(item.month, item.day);
-  return '公历 ' + date.getMonth() + 1 + '月' + date.getDate() + '日';
+  var label = item.calendar === 'lunar' ?
+    cdLunarDateLabel(item.month, item.day) :
+    ('公历 ' + (date.getMonth() + 1) + '月' + date.getDate() + '日');
+  var group = countdownGroupMeta(item.groupId);
+  if (group && group.kind === 'once' && Number(item.year) >= 1900) {
+    label = item.year + '年 ' + label;
+  }
+  return label;
 }
 
 function countdownSorted(){
   var now = new Date();
   var rows = [];
   each(countdownData.items, function(item){
+    if (item.hidden) return;
+    var occ = countdownOccurrence(item, now);
+    if (!occ) return;
+    occ.order = occ.state === 'today' ? 0 : (occ.state === 'future' ? 1 : 2);
+    rows.push(occ);
+  });
+  rows.sort(function(a, b){
+    var pinA = a.item.pinned ? 1 : 0;
+    var pinB = b.item.pinned ? 1 : 0;
+    if (pinA !== pinB) return pinB - pinA;
+    if (a.order !== b.order) return a.order - b.order;
+    if (a.days !== b.days) return a.days - b.days;
+    return String(a.item.name).localeCompare(String(b.item.name), 'zh-CN');
+  });
+  return rows;
+}
+
+function countdownHiddenRows(){
+  var now = new Date();
+  var rows = [];
+  each(countdownData.items, function(item){
+    if (!item.hidden) return;
     var occ = countdownOccurrence(item, now);
     if (!occ) return;
     occ.order = occ.state === 'today' ? 0 : (occ.state === 'future' ? 1 : 2);
@@ -6171,6 +6232,7 @@ function countdownRowHtml(occ){
     stateHtml = '<span class="cd-state"><b>' + occ.days + '</b><i>天后</i></span>';
   }
   var groupName = occ.group ? occ.group.name : '未分组';
+  if (occ.item.pinned && !occ.item.hidden) groupName = '置顶 · ' + groupName;
   return '<button type="button" class="cd-row' + (occ.state === 'today' ? ' today' : '') +
     (occ.state === 'past' ? ' past' : '') + '"' + actionAttrs('openCountdownEditForm', [occ.item.id]) + '>' +
     stateHtml +
@@ -6204,12 +6266,25 @@ function renderCountdownPage(){
     list.innerHTML = rows.length ? rows.map(countdownRowHtml).join('') :
       '<div class="cd-empty">还没有日子<br>把期待的日子，一个一个放进来。</div>';
   }
+  var hiddenBox = byId('cd-hidden');
+  var hiddenList = byId('cd-hidden-list');
+  if (hiddenBox && hiddenList) {
+    var hiddenRows = countdownHiddenRows();
+    if (!hiddenRows.length) {
+      hiddenBox.style.display = 'none';
+    } else {
+      hiddenBox.style.display = '';
+      var summary = hiddenBox.querySelector('summary');
+      if (summary) summary.textContent = '收起来的 ' + hiddenRows.length + ' 个日子';
+      hiddenList.innerHTML = hiddenRows.map(countdownRowHtml).join('');
+    }
+  }
   renderDashboard();
 }
 
 function openCountdownMenu(){
   openSheet(
-    '<h3>倒计时</h3>' +
+    '<h3>期盼</h3>' +
     '<p>日子分组决定倒计时的方式：每年重复，还是只等一次。</p>' +
     '<div class="settings-group cd-menu-group">' +
       '<button class="settings-row" data-action="openCountdownGroups">' +
@@ -6232,6 +6307,9 @@ function openCountdownAddForm(){
   countdownEditingItemId = null;
   countdownDraftCalendar = 'solar';
   countdownDraftGroupId = countdownData.groups[0] ? countdownData.groups[0].id : 'festival';
+  countdownDraftYear = new Date().getFullYear();
+  countdownDraftPinned = false;
+  countdownDraftHidden = false;
   openSheet(
     '<h3>添加日子</h3>' +
     '<p>选择公历或农历，再填上月份和日期。</p>' +
@@ -6244,7 +6322,12 @@ function openCountdownAddForm(){
       '<button type="button"' + actionAttrs('setCountdownCalendar', ['solar']) + '>公历</button>' +
       '<button type="button"' + actionAttrs('setCountdownCalendar', ['lunar']) + '>农历</button>' +
     '</div>' +
-    '<div class="alcohol-form-row">' +
+    '<div class="cd-flag-pick" id="cd-flag-pick">' +
+      '<button type="button"' + actionAttrs('toggleCountdownFlag', ['pinned']) + '>置顶</button>' +
+      '<button type="button"' + actionAttrs('toggleCountdownFlag', ['hidden']) + '>收起来</button>' +
+    '</div>' +
+    '<div class="alcohol-form-row" id="cd-date-row">' +
+      '<div id="cd-year-cell" style="display:none"><label class="todo-form-label">年</label><input class="todo-form-input" id="cd-year" type="number" inputmode="numeric" min="1900" max="2100" value="' + countdownDraftYear + '"></div>' +
       '<div><label class="todo-form-label">月</label><input class="todo-form-input" id="cd-month" type="number" inputmode="numeric" min="1" max="12" value="1"></div>' +
       '<div><label class="todo-form-label">日</label><input class="todo-form-input" id="cd-day" type="number" inputmode="numeric" min="1" max="31" value="1"></div>' +
     '</div>' +
@@ -6261,6 +6344,9 @@ function openCountdownEditForm(id){
   countdownEditingItemId = item.id;
   countdownDraftCalendar = item.calendar;
   countdownDraftGroupId = item.groupId;
+  countdownDraftYear = Number(item.year) >= 1900 ? Number(item.year) : new Date().getFullYear();
+  countdownDraftPinned = !!item.pinned;
+  countdownDraftHidden = !!item.hidden;
   openSheet(
     '<h3>编辑日子</h3>' +
     '<p>改一改名字、日期或分组，保存后倒计时会重新计算。</p>' +
@@ -6273,7 +6359,12 @@ function openCountdownEditForm(id){
       '<button type="button"' + actionAttrs('setCountdownCalendar', ['solar']) + '>公历</button>' +
       '<button type="button"' + actionAttrs('setCountdownCalendar', ['lunar']) + '>农历</button>' +
     '</div>' +
-    '<div class="alcohol-form-row">' +
+    '<div class="cd-flag-pick" id="cd-flag-pick">' +
+      '<button type="button"' + actionAttrs('toggleCountdownFlag', ['pinned']) + '>置顶</button>' +
+      '<button type="button"' + actionAttrs('toggleCountdownFlag', ['hidden']) + '>收起来</button>' +
+    '</div>' +
+    '<div class="alcohol-form-row" id="cd-date-row">' +
+      '<div id="cd-year-cell" style="display:none"><label class="todo-form-label">年</label><input class="todo-form-input" id="cd-year" type="number" inputmode="numeric" min="1900" max="2100" value="' + countdownDraftYear + '"></div>' +
       '<div><label class="todo-form-label">月</label><input class="todo-form-input" id="cd-month" type="number" inputmode="numeric" min="1" max="12" value="' + item.month + '"></div>' +
       '<div><label class="todo-form-label">日</label><input class="todo-form-input" id="cd-day" type="number" inputmode="numeric" min="1" max="31" value="' + item.day + '"></div>' +
     '</div>' +
@@ -6294,9 +6385,23 @@ function renderCountdownFormState(){
     });
   }
   var groupHint = byId('cd-group-hint');
+  var g = countdownGroupMeta(countdownDraftGroupId);
   if (groupHint) {
-    var g = countdownGroupMeta(countdownDraftGroupId);
     groupHint.textContent = g ? (g.kind === 'once' ? '只倒计时一次，过了就显示已过。' : '每年都会重新倒计时。') : '';
+  }
+  var yearCell = byId('cd-year-cell');
+  if (yearCell) {
+    yearCell.style.display = g && g.kind === 'once' ? '' : 'none';
+  }
+  var dateRow = byId('cd-date-row');
+  if (dateRow) dateRow.classList.toggle('three', g && g.kind === 'once');
+  var flags = byId('cd-flag-pick');
+  if (flags) {
+    each(flags.querySelectorAll('button'), function(btn){
+      var args = JSON.parse(btn.getAttribute('data-args'));
+      var on = args[0] === 'pinned' ? countdownDraftPinned : countdownDraftHidden;
+      btn.classList.toggle('on', !!on);
+    });
   }
 }
 
@@ -6310,6 +6415,11 @@ function setCountdownGroup(id){
     renderCountdownFormState();
   }
 }
+function toggleCountdownFlag(flag){
+  if (flag === 'pinned') countdownDraftPinned = !countdownDraftPinned;
+  else if (flag === 'hidden') countdownDraftHidden = !countdownDraftHidden;
+  renderCountdownFormState();
+}
 
 function saveCountdownItem(){
   var name = String(byId('cd-name') ? byId('cd-name').value : '').trim();
@@ -6319,9 +6429,14 @@ function saveCountdownItem(){
   if (month === null || day === null) { toast('请输入有效的月份和日期'); return; }
   var group = countdownGroupMeta(countdownDraftGroupId);
   if (!group) { toast('请选择一个分组'); return; }
+  var year = 0;
+  if (group.kind === 'once') {
+    year = intIn(byId('cd-year') ? byId('cd-year').value : '', 1900, 2100);
+    if (year === null) { toast('请输入有效的年份（1900–2100）'); return; }
+  }
   var solarCheck = countdownSolarDate(
     { calendar: countdownDraftCalendar, month: month, day: day },
-    new Date().getFullYear()
+    group.kind === 'once' ? year : new Date().getFullYear()
   );
   if (!solarCheck) { toast('这个日子在这一年不存在'); return; }
   if (countdownEditingItemId) {
@@ -6331,6 +6446,9 @@ function saveCountdownItem(){
         item.calendar = countdownDraftCalendar;
         item.month = month;
         item.day = day;
+        item.year = group.kind === 'once' ? year : 0;
+        item.pinned = countdownDraftPinned;
+        item.hidden = countdownDraftHidden;
         item.groupId = group.id;
         item.builtin = false;
       }
@@ -6342,6 +6460,9 @@ function saveCountdownItem(){
       calendar: countdownDraftCalendar,
       month: month,
       day: day,
+      year: group.kind === 'once' ? year : 0,
+      pinned: countdownDraftPinned,
+      hidden: countdownDraftHidden,
       groupId: group.id,
       builtin: false
     });

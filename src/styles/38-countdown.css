@@ -28,6 +28,13 @@ body[data-page="countdown"]::before{
   letter-spacing:.1em;color:#3e6d86
 }
 .countdown-list{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+.countdown-top-actions{display:flex;align-items:center;gap:8px}
+.cd-add-top{
+  display:flex;align-items:center;height:28px;padding:0 11px;border-radius:999px;
+  border:1px solid rgba(11,142,214,.22);background:rgba(255,255,255,.72);
+  color:#2b7f9e;font-size:11.5px;letter-spacing:.06em;cursor:pointer;transition:.2s
+}
+.cd-add-top:active{transform:scale(.96);background:rgba(255,255,255,.95)}
 .cd-row{
   display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:12px;
   padding:12px 14px;border-radius:14px;border:1px solid var(--line2);
@@ -55,12 +62,27 @@ body[data-page="countdown"]::before{
   padding:30px 12px;text-align:center;border:1px dashed var(--line);border-radius:14px;
   color:#9aabb5;font-size:11px;line-height:1.8
 }
-.countdown-add{
-  flex:0 0 auto;width:100%;height:46px;border-radius:13px;
-  border:1px solid rgba(11,142,214,.28);background:rgba(255,255,255,.82);
-  color:#2b7f9e;font-size:13px;letter-spacing:.16em;cursor:pointer;transition:.2s
+.cd-hidden{
+  margin:2px 0 14px;border:1px dashed rgba(11,142,214,.18);border-radius:13px;
+  background:rgba(255,255,255,.46);overflow:hidden
 }
-.countdown-add:active{background:rgba(255,255,255,.98);transform:scale(.985)}
+.cd-hidden summary{
+  padding:11px 14px;font-size:11px;letter-spacing:.1em;color:#6f8ea2;
+  cursor:pointer;user-select:none;list-style:none;display:flex;align-items:center;gap:7px
+}
+.cd-hidden summary::before{
+  content:'▾';font-size:9px;color:#8fa7b4;transition:.2s
+}
+.cd-hidden[open] summary::before{transform:rotate(180deg)}
+.cd-hidden-list{display:flex;flex-direction:column;gap:8px;padding:0 10px 12px}
+.cd-hidden-list .cd-row{background:rgba(255,255,255,.6)}
+.cd-hidden-list .cd-row.past{opacity:.5}
+.cd-flag-pick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 12px}
+.cd-flag-pick button{
+  height:36px;border-radius:9px;border:1px solid var(--line);background:#f8fafb;
+  color:#5d7588;font-size:11px;letter-spacing:.08em;cursor:pointer;transition:.2s
+}
+.cd-flag-pick button.on{border-color:rgba(11,142,214,.32);background:rgba(11,142,214,.08);color:#2b7f9e}
 .cd-group-pick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
 .cd-group-pick button{
   display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:9px;

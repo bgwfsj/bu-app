@@ -80,14 +80,18 @@ function cdLunarToSolar(year, month, day, isLeap){
 }
 
 var CD_LUNAR_MONTH_NAMES = ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'];
-var CD_LUNAR_DAY_PREFIX = ['初', '十', '廿', '三'];
+var CD_LUNAR_DAY_UNITS = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
 function cdLunarDateLabel(month, day){
   var mName = CD_LUNAR_MONTH_NAMES[month] || (month + '月');
   var dName;
   if (day === 10) dName = '初十';
   else if (day === 20) dName = '二十';
   else if (day === 30) dName = '三十';
-  else dName = CD_LUNAR_DAY_PREFIX[Math.floor(day / 10)] + CD_LUNAR_MONTH_NAMES[day % 10];
+  else {
+    var tens = Math.floor(day / 10);
+    var ones = day % 10;
+    dName = (tens === 0 ? '初' : (tens === 1 ? '十' : '廿')) + CD_LUNAR_DAY_UNITS[ones];
+  }
   return '农历 ' + mName + '月' + dName;
 }
 
@@ -95,6 +99,9 @@ var countdownData = null;
 var countdownDraftCalendar = 'solar';
 var countdownDraftGroupId = 'festival';
 var countdownDraftGroupKind = 'yearly';
+var countdownDraftYear = 0;
+var countdownDraftPinned = false;
+var countdownDraftHidden = false;
 var countdownEditingItemId = null;
 var countdownEditingGroupId = null;
 
@@ -135,8 +142,11 @@ function normalizeCountdownState(data){
         calendar: item.calendar === 'lunar' ? 'lunar' : 'solar',
         month: Math.round(item.month),
         day: Math.round(item.day),
+        year: Number(item.year) >= 1900 && Number(item.year) <= 2100 ? Math.round(Number(item.year)) : 0,
         groupId: groupOk ? item.groupId : out.groups[0].id,
-        builtin: !!item.builtin
+        builtin: !!item.builtin,
+        pinned: !!item.pinned,
+        hidden: !!item.hidden
       };
     });
   }
@@ -172,7 +182,8 @@ function countdownOccurrence(item, now){
   var group = countdownGroupMeta(item.groupId);
   var yearly = !group || group.kind === 'yearly';
   var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  var start = countdownSolarDate(item, now.getFullYear());
+  var year = yearly ? now.getFullYear() : (Number(item.year) || now.getFullYear());
+  var start = countdownSolarDate(item, year);
   if (!start) {
     if (!yearly) return null;
     var nextYear = countdownSolarDate(item, now.getFullYear() + 1);
@@ -198,14 +209,42 @@ function countdownOccurrence(item, now){
 }
 
 function countdownDateLabel(item, date){
-  if (item.calendar === 'lunar') return cdLunarDateLabel(item.month, item.day);
-  return '公历 ' + date.getMonth() + 1 + '月' + date.getDate() + '日';
+  var label = item.calendar === 'lunar' ?
+    cdLunarDateLabel(item.month, item.day) :
+    ('公历 ' + (date.getMonth() + 1) + '月' + date.getDate() + '日');
+  var group = countdownGroupMeta(item.groupId);
+  if (group && group.kind === 'once' && Number(item.year) >= 1900) {
+    label = item.year + '年 ' + label;
+  }
+  return label;
 }
 
 function countdownSorted(){
   var now = new Date();
   var rows = [];
   each(countdownData.items, function(item){
+    if (item.hidden) return;
+    var occ = countdownOccurrence(item, now);
+    if (!occ) return;
+    occ.order = occ.state === 'today' ? 0 : (occ.state === 'future' ? 1 : 2);
+    rows.push(occ);
+  });
+  rows.sort(function(a, b){
+    var pinA = a.item.pinned ? 1 : 0;
+    var pinB = b.item.pinned ? 1 : 0;
+    if (pinA !== pinB) return pinB - pinA;
+    if (a.order !== b.order) return a.order - b.order;
+    if (a.days !== b.days) return a.days - b.days;
+    return String(a.item.name).localeCompare(String(b.item.name), 'zh-CN');
+  });
+  return rows;
+}
+
+function countdownHiddenRows(){
+  var now = new Date();
+  var rows = [];
+  each(countdownData.items, function(item){
+    if (!item.hidden) return;
     var occ = countdownOccurrence(item, now);
     if (!occ) return;
     occ.order = occ.state === 'today' ? 0 : (occ.state === 'future' ? 1 : 2);
@@ -237,6 +276,7 @@ function countdownRowHtml(occ){
     stateHtml = '<span class="cd-state"><b>' + occ.days + '</b><i>天后</i></span>';
   }
   var groupName = occ.group ? occ.group.name : '未分组';
+  if (occ.item.pinned && !occ.item.hidden) groupName = '置顶 · ' + groupName;
   return '<button type="button" class="cd-row' + (occ.state === 'today' ? ' today' : '') +
     (occ.state === 'past' ? ' past' : '') + '"' + actionAttrs('openCountdownEditForm', [occ.item.id]) + '>' +
     stateHtml +
@@ -270,12 +310,25 @@ function renderCountdownPage(){
     list.innerHTML = rows.length ? rows.map(countdownRowHtml).join('') :
       '<div class="cd-empty">还没有日子<br>把期待的日子，一个一个放进来。</div>';
   }
+  var hiddenBox = byId('cd-hidden');
+  var hiddenList = byId('cd-hidden-list');
+  if (hiddenBox && hiddenList) {
+    var hiddenRows = countdownHiddenRows();
+    if (!hiddenRows.length) {
+      hiddenBox.style.display = 'none';
+    } else {
+      hiddenBox.style.display = '';
+      var summary = hiddenBox.querySelector('summary');
+      if (summary) summary.textContent = '收起来的 ' + hiddenRows.length + ' 个日子';
+      hiddenList.innerHTML = hiddenRows.map(countdownRowHtml).join('');
+    }
+  }
   renderDashboard();
 }
 
 function openCountdownMenu(){
   openSheet(
-    '<h3>倒计时</h3>' +
+    '<h3>期盼</h3>' +
     '<p>日子分组决定倒计时的方式：每年重复，还是只等一次。</p>' +
     '<div class="settings-group cd-menu-group">' +
       '<button class="settings-row" data-action="openCountdownGroups">' +
@@ -298,6 +351,9 @@ function openCountdownAddForm(){
   countdownEditingItemId = null;
   countdownDraftCalendar = 'solar';
   countdownDraftGroupId = countdownData.groups[0] ? countdownData.groups[0].id : 'festival';
+  countdownDraftYear = new Date().getFullYear();
+  countdownDraftPinned = false;
+  countdownDraftHidden = false;
   openSheet(
     '<h3>添加日子</h3>' +
     '<p>选择公历或农历，再填上月份和日期。</p>' +
@@ -310,7 +366,12 @@ function openCountdownAddForm(){
       '<button type="button"' + actionAttrs('setCountdownCalendar', ['solar']) + '>公历</button>' +
       '<button type="button"' + actionAttrs('setCountdownCalendar', ['lunar']) + '>农历</button>' +
     '</div>' +
-    '<div class="alcohol-form-row">' +
+    '<div class="cd-flag-pick" id="cd-flag-pick">' +
+      '<button type="button"' + actionAttrs('toggleCountdownFlag', ['pinned']) + '>置顶</button>' +
+      '<button type="button"' + actionAttrs('toggleCountdownFlag', ['hidden']) + '>收起来</button>' +
+    '</div>' +
+    '<div class="alcohol-form-row" id="cd-date-row">' +
+      '<div id="cd-year-cell" style="display:none"><label class="todo-form-label">年</label><input class="todo-form-input" id="cd-year" type="number" inputmode="numeric" min="1900" max="2100" value="' + countdownDraftYear + '"></div>' +
       '<div><label class="todo-form-label">月</label><input class="todo-form-input" id="cd-month" type="number" inputmode="numeric" min="1" max="12" value="1"></div>' +
       '<div><label class="todo-form-label">日</label><input class="todo-form-input" id="cd-day" type="number" inputmode="numeric" min="1" max="31" value="1"></div>' +
     '</div>' +
@@ -327,6 +388,9 @@ function openCountdownEditForm(id){
   countdownEditingItemId = item.id;
   countdownDraftCalendar = item.calendar;
   countdownDraftGroupId = item.groupId;
+  countdownDraftYear = Number(item.year) >= 1900 ? Number(item.year) : new Date().getFullYear();
+  countdownDraftPinned = !!item.pinned;
+  countdownDraftHidden = !!item.hidden;
   openSheet(
     '<h3>编辑日子</h3>' +
     '<p>改一改名字、日期或分组，保存后倒计时会重新计算。</p>' +
@@ -339,7 +403,12 @@ function openCountdownEditForm(id){
       '<button type="button"' + actionAttrs('setCountdownCalendar', ['solar']) + '>公历</button>' +
       '<button type="button"' + actionAttrs('setCountdownCalendar', ['lunar']) + '>农历</button>' +
     '</div>' +
-    '<div class="alcohol-form-row">' +
+    '<div class="cd-flag-pick" id="cd-flag-pick">' +
+      '<button type="button"' + actionAttrs('toggleCountdownFlag', ['pinned']) + '>置顶</button>' +
+      '<button type="button"' + actionAttrs('toggleCountdownFlag', ['hidden']) + '>收起来</button>' +
+    '</div>' +
+    '<div class="alcohol-form-row" id="cd-date-row">' +
+      '<div id="cd-year-cell" style="display:none"><label class="todo-form-label">年</label><input class="todo-form-input" id="cd-year" type="number" inputmode="numeric" min="1900" max="2100" value="' + countdownDraftYear + '"></div>' +
       '<div><label class="todo-form-label">月</label><input class="todo-form-input" id="cd-month" type="number" inputmode="numeric" min="1" max="12" value="' + item.month + '"></div>' +
       '<div><label class="todo-form-label">日</label><input class="todo-form-input" id="cd-day" type="number" inputmode="numeric" min="1" max="31" value="' + item.day + '"></div>' +
     '</div>' +
@@ -360,9 +429,23 @@ function renderCountdownFormState(){
     });
   }
   var groupHint = byId('cd-group-hint');
+  var g = countdownGroupMeta(countdownDraftGroupId);
   if (groupHint) {
-    var g = countdownGroupMeta(countdownDraftGroupId);
     groupHint.textContent = g ? (g.kind === 'once' ? '只倒计时一次，过了就显示已过。' : '每年都会重新倒计时。') : '';
+  }
+  var yearCell = byId('cd-year-cell');
+  if (yearCell) {
+    yearCell.style.display = g && g.kind === 'once' ? '' : 'none';
+  }
+  var dateRow = byId('cd-date-row');
+  if (dateRow) dateRow.classList.toggle('three', g && g.kind === 'once');
+  var flags = byId('cd-flag-pick');
+  if (flags) {
+    each(flags.querySelectorAll('button'), function(btn){
+      var args = JSON.parse(btn.getAttribute('data-args'));
+      var on = args[0] === 'pinned' ? countdownDraftPinned : countdownDraftHidden;
+      btn.classList.toggle('on', !!on);
+    });
   }
 }
 
@@ -376,6 +459,11 @@ function setCountdownGroup(id){
     renderCountdownFormState();
   }
 }
+function toggleCountdownFlag(flag){
+  if (flag === 'pinned') countdownDraftPinned = !countdownDraftPinned;
+  else if (flag === 'hidden') countdownDraftHidden = !countdownDraftHidden;
+  renderCountdownFormState();
+}
 
 function saveCountdownItem(){
   var name = String(byId('cd-name') ? byId('cd-name').value : '').trim();
@@ -385,9 +473,14 @@ function saveCountdownItem(){
   if (month === null || day === null) { toast('请输入有效的月份和日期'); return; }
   var group = countdownGroupMeta(countdownDraftGroupId);
   if (!group) { toast('请选择一个分组'); return; }
+  var year = 0;
+  if (group.kind === 'once') {
+    year = intIn(byId('cd-year') ? byId('cd-year').value : '', 1900, 2100);
+    if (year === null) { toast('请输入有效的年份（1900–2100）'); return; }
+  }
   var solarCheck = countdownSolarDate(
     { calendar: countdownDraftCalendar, month: month, day: day },
-    new Date().getFullYear()
+    group.kind === 'once' ? year : new Date().getFullYear()
   );
   if (!solarCheck) { toast('这个日子在这一年不存在'); return; }
   if (countdownEditingItemId) {
@@ -397,6 +490,9 @@ function saveCountdownItem(){
         item.calendar = countdownDraftCalendar;
         item.month = month;
         item.day = day;
+        item.year = group.kind === 'once' ? year : 0;
+        item.pinned = countdownDraftPinned;
+        item.hidden = countdownDraftHidden;
         item.groupId = group.id;
         item.builtin = false;
       }
@@ -408,6 +504,9 @@ function saveCountdownItem(){
       calendar: countdownDraftCalendar,
       month: month,
       day: day,
+      year: group.kind === 'once' ? year : 0,
+      pinned: countdownDraftPinned,
+      hidden: countdownDraftHidden,
       groupId: group.id,
       builtin: false
     });

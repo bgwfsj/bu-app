@@ -17,8 +17,8 @@ android {
         applicationId "com.quitsmoke.app"
         minSdk 24
         targetSdk 34
-        versionCode 98
-        versionName "6.0.25"
+        versionCode 99
+        versionName "6.1.0"
     }
 
     signingConfigs {

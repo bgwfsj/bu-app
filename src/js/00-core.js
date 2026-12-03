@@ -170,6 +170,7 @@ var APP_ACTION_NAMES = {
   openCountdownGroupForm: true,
   setCountdownCalendar: true,
   setCountdownGroup: true,
+  toggleCountdownFlag: true,
   setCountdownGroupKind: true,
   saveCountdownItem: true,
   deleteCountdownItem: true,
@@ -497,7 +498,7 @@ function receiveAppBackup(text){
     return;
   }
   appConfirm(
-    '恢复备份会覆盖这台设备现有的训练、喝水、三餐、烟酒、待办、提醒、记账、倒计时和首页样式设置。建议先导出一份当前备份。',
+    '恢复备份会覆盖这台设备现有的训练、喝水、三餐、烟酒、待办、提醒、记账、期盼和首页样式设置。建议先导出一份当前备份。',
     function(){
       storeSet('bu_pre_restore_v1', appBackupPayload());
       storeSet(AKEY, payload.data.quit || { quitDate: 0 });
