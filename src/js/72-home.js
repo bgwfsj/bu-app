@@ -31,15 +31,14 @@ function renderDashboard(){
       '还没有日子');
   }
   if (S && S.quitDate) setTxt('home-quit-copy', '已经坚持 ' + Math.floor((Date.now() - S.quitDate) / 86400000) + ' 天');
-  if (todoData) {
-    var pending = pendingTodoCount();
-    setTxt('home-todo-copy', pending ? pending + ' 项待完成' : '今天已经完成');
-  }
-  if (reminderData) {
-    var reminderRows = reminderSortedItems().filter(function(row){ return row.next && row.ts !== Infinity; });
-    setTxt('home-reminder-copy', reminderRows.length ?
-      '下一条 · ' + reminderShortDate(reminderRows[0].next) :
-      (reminderData.items.length ? '没有即将到来的提醒' : '没有独立提醒'));
+  if (todoData || reminderData) {
+    var now = new Date();
+    var todayReminders = reminderData ? reminderData.items.filter(function(item){
+      return reminderOccursOnDate(item, now) && !reminderOffCycleToday(item, now);
+    }).length : 0;
+    var pending = todoData ? pendingTodoCount() : 0;
+    var totalNow = todayReminders + pending;
+    setTxt('home-now-copy', totalNow ? '今天 ' + totalNow + ' 件事' : '今天没有安排');
     renderHomeNotice();
   }
   if (ledgerData) {

@@ -90,7 +90,7 @@ body[data-page="home"]::before{
 .home-grid[data-layout="honeycomb"] .home-card:nth-child(4){left:80%;top:33.5%}
 .home-grid[data-layout="honeycomb"] .home-card:nth-child(5){left:20%;top:66.5%;background:linear-gradient(145deg,rgba(245,248,251,.96),rgba(255,255,255,.88))}
 .home-grid[data-layout="honeycomb"] .home-card:nth-child(6){left:80%;top:66.5%;background:linear-gradient(145deg,rgba(242,248,252,.96),rgba(255,255,255,.88))}
-.home-grid[data-layout="honeycomb"] .home-card.reminder-card{left:50%;top:82.4%;background:linear-gradient(145deg,rgba(255,249,241,.96),rgba(255,255,255,.88))}
+.home-grid[data-layout="honeycomb"] .home-card-empty{left:50%;top:82.4%}
 .home-grid[data-layout="honeycomb"] .home-card:active{transform:translate(-50%,-50%) scale(.975)}
 
 /* ---------- 首页中心折面布局 ---------- */
@@ -156,7 +156,7 @@ body[data-page="home"]::before{
   -webkit-clip-path:polygon(57.22% 58.52%,100% 77.78%,100% 100%,46.67% 100%);
   background:linear-gradient(145deg,light-dark(#f2f8fc,#172028),light-dark(#fff,#1a2421));
 }
-.home-grid[data-layout="facet"] .home-card.reminder-card{
+.home-grid[data-layout="facet"] .home-card-empty{
   --facet-x:82%;--facet-y:57%;
   clip-path:polygon(66.11% 23.7%,100% 28.15%,100% 77.78%,57.22% 58.52%,78.89% 44.07%);
   -webkit-clip-path:polygon(66.11% 23.7%,100% 28.15%,100% 77.78%,57.22% 58.52%,78.89% 44.07%);

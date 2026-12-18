@@ -378,6 +378,7 @@ function toggleTodo(id){
   }
   saveTodoState();
   renderTodoPage();
+  if (page === 5 && nowView === 'today') renderNowPage();
   syncTodoReminder();
 }
 

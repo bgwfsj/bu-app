@@ -98,6 +98,8 @@ function escHtml(v){
 // 统一交互入口：动态内容只声明 action，不直接拼 on* 事件代码。
 var APP_ACTION_NAMES = {
   goPage: true,
+  goNowView: true,
+  openNowView: true,
   closeSheet: true,
   resolveAppConfirm: true,
   exportAppBackup: true,

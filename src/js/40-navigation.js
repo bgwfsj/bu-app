@@ -1,21 +1,64 @@
 /* ============================================================
    7. 页面切换
    ============================================================ */
-var FUNCTION_PAGE_SEQUENCE = [1, 2, 3, 4, 5, 6, 7, 8];
+var FUNCTION_PAGE_SEQUENCE = [1, 2, 3, 4, 5, 6, 8];
+var NOW_VIEWS = ['today', 'reminder', 'todo'];
+var nowView = 'today';
+var NOW_SECTIONS = { today: 'p-now', reminder: 'p-reminder', todo: 'p-todo' };
+
+function goNowView(v){
+  if (NOW_VIEWS.indexOf(v) < 0) v = 'today';
+  nowView = v;
+  var target = NOW_SECTIONS[v];
+  each(['p-now', 'p-reminder', 'p-todo'], function(id){
+    var section = byId(id);
+    if (!section) return;
+    var on = id === target;
+    section.classList.toggle('on', on);
+    section.setAttribute('aria-hidden', on ? 'false' : 'true');
+  });
+  each(bySelector('.now-tabs button'), function(btn){
+    btn.classList.toggle('on', btn.getAttribute('data-now-view') === v);
+  });
+  if (v === 'today') renderNowPage();
+  if (v === 'reminder') renderReminderPage();
+  if (v === 'todo') renderTodoPage();
+  renderDashboard();
+}
+
+function moveNowView(step){
+  var idx = NOW_VIEWS.indexOf(nowView);
+  goNowView(NOW_VIEWS[(idx + step + NOW_VIEWS.length) % NOW_VIEWS.length]);
+}
+
+function openNowView(v){
+  goPage(5);
+  goNowView(v);
+}
 
 function goPage(i){
   settingsOpen = false;
   ledgerSettingsOpen = false;
   page = i < 0 ? 0 : (i > 8 ? 8 : i);
-  var pages = ['home', 'fitness', 'water', 'meals', 'quit', 'todo', 'ledger', 'reminder', 'countdown'];
+  var pages = ['home', 'fitness', 'water', 'meals', 'quit', 'now', 'ledger', 'reminder', 'countdown'];
   document.body.dataset.page = pages[page];
-  var sections = ['p-home', 'p-fitness', 'p-water', 'p-meals', 'p-quit', 'p-todo', 'p-ledger', 'p-reminder', 'p-countdown'];
+  var sections = ['p-home', 'p-fitness', 'p-water', 'p-meals', 'p-quit', 'p-now', 'p-ledger', 'p-reminder', 'p-countdown'];
   each(sections, function(id, index){
     var section = byId(id);
     if (!section) return;
     section.classList.toggle('on', index === page);
     section.setAttribute('aria-hidden', index === page ? 'false' : 'true');
   });
+  if (page === 5) {
+    goNowView(nowView);
+  } else {
+    each(['p-now', 'p-reminder', 'p-todo'], function(id){
+      var section = byId(id);
+      if (!section) return;
+      section.classList.remove('on');
+      section.setAttribute('aria-hidden', 'true');
+    });
+  }
   each(byId('page-pager').querySelectorAll('button'), function(btn){
     btn.classList.toggle('on', parseInt(btn.getAttribute('data-page-index'), 10) === page);
   });
@@ -34,7 +77,6 @@ function goPage(i){
   if (page === 1) ensureWorkoutTicker();
   if (page === 3) renderMealPage();
   if (page === 6) renderLedgerPage();
-  if (page === 7 && reminderData) renderReminderPage();
   if (page === 8) renderCountdownPage();
   if (page === 0) renderDashboard();
 }
@@ -106,6 +148,10 @@ function moveByHorizontalSwipe(dx){
   if (page === 0 || settingsOpen || ledgerSettingsOpen) {
     return;
   }
+  if (page === 5) {
+    moveNowView(dx < 0 ? 1 : -1);
+    return;
+  }
   moveByFunctionOrder(dx < 0 ? 1 : -1);
 }
 
@@ -147,10 +193,12 @@ document.addEventListener('keydown', function(e){
   if (settingsOpen || ledgerSettingsOpen) return;
   if (e.key === 'ArrowRight') {
     if (page === 0) goPage(1);
+    else if (page === 5) moveNowView(1);
     else moveByFunctionOrder(1);
   }
   if (e.key === 'ArrowLeft' && page > 0) {
-    moveByFunctionOrder(-1);
+    if (page === 5) moveNowView(-1);
+    else moveByFunctionOrder(-1);
   }
 });
 document.addEventListener('visibilitychange', function(){

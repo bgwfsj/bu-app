@@ -227,12 +227,19 @@ async function run() {
       moveByHorizontalSwipe(1);
       var wrappedBackward = page === 8;
       goPage(5);
+      goNowView('today');
       moveByHorizontalSwipe(-1);
-      var todoNext = page === 6 &&
-        byId('page-pager').querySelector('button.on').textContent.trim() === '账';
+      var nowReminder = page === 5 && nowView === 'reminder' &&
+        byId('p-reminder').classList.contains('on') &&
+        !byId('p-todo').classList.contains('on');
       moveByHorizontalSwipe(-1);
-      var reminderNext = page === 7 &&
-        byId('page-pager').querySelector('button.on').textContent.trim() === '醒';
+      var nowTodo = page === 5 && nowView === 'todo' &&
+        byId('p-todo').classList.contains('on') &&
+        !byId('p-reminder').classList.contains('on');
+      moveByHorizontalSwipe(-1);
+      var nowWrap = page === 5 && nowView === 'today' &&
+        byId('p-now').classList.contains('on');
+      goPage(6);
       moveByHorizontalSwipe(-1);
       var countdownNext = page === 8 &&
         byId('page-pager').querySelector('button.on').textContent.trim() === '盼';
@@ -264,8 +271,9 @@ async function run() {
         homeLocked: homeLocked,
         wrappedForward: wrappedForward,
         wrappedBackward: wrappedBackward,
-        todoNext: todoNext,
-        reminderNext: reminderNext,
+        nowReminder: nowReminder,
+        nowTodo: nowTodo,
+        nowWrap: nowWrap,
         countdownNext: countdownNext,
         handledBack: handledBack,
         pagerLabels: pagerLabels,
@@ -281,11 +289,12 @@ async function run() {
       homeLocked: true,
       wrappedForward: true,
       wrappedBackward: true,
-      todoNext: true,
-      reminderNext: true,
+      nowReminder: true,
+      nowTodo: true,
+      nowWrap: true,
       countdownNext: true,
       handledBack: true,
-      pagerLabels: ['练', '水', '饭', '烟', '记', '账', '醒', '盼'],
+      pagerLabels: ['练', '水', '饭', '烟', '今', '账', '盼'],
       controlsSeparate: true,
       quitRecordBesideBreak: true,
       activeQuickLabel: '烟',
@@ -990,18 +999,23 @@ async function run() {
       var countdownHiddenInFacet = getComputedStyle(document.querySelector('.countdown-card')).display === 'none';
       byId('btn-home-layout-classic').click();
       var classicRestored = document.querySelector('.home-grid').getAttribute('data-layout') === 'classic';
-      var reminderCard = document.querySelector('.home-grid .reminder-card');
+      var emptyCard = document.querySelector('.home-grid .home-card-empty');
       var fitnessCard = document.querySelector('.home-grid .fitness-card');
       var countdownCard = document.querySelector('.home-grid .countdown-card');
-      var reminderNormal = Math.abs(reminderCard.getBoundingClientRect().width - fitnessCard.getBoundingClientRect().width) < 1 &&
-        Math.abs(reminderCard.getBoundingClientRect().height - fitnessCard.getBoundingClientRect().height) < 1;
-      var countdownBesideReminder = countdownCard.nextElementSibling === reminderCard &&
-        countdownCard.getBoundingClientRect().left < reminderCard.getBoundingClientRect().left &&
-        Math.abs(countdownCard.getBoundingClientRect().top - reminderCard.getBoundingClientRect().top) < 1 &&
+      var nowCard = document.querySelector('.home-grid .now-card');
+      var emptyNormal = !!emptyCard &&
+        Math.abs(emptyCard.getBoundingClientRect().width - fitnessCard.getBoundingClientRect().width) < 1 &&
+        Math.abs(emptyCard.getBoundingClientRect().height - fitnessCard.getBoundingClientRect().height) < 1;
+      var nowCardOk = !!nowCard &&
+        nowCard.querySelector('.home-icon').textContent.trim() === '今' &&
+        nowCard.querySelector('b').textContent.trim() === '今天';
+      var countdownBesideEmpty = countdownCard.nextElementSibling === emptyCard &&
+        countdownCard.getBoundingClientRect().left < emptyCard.getBoundingClientRect().left &&
+        Math.abs(countdownCard.getBoundingClientRect().top - emptyCard.getBoundingClientRect().top) < 1 &&
         countdownCard.querySelector('.home-icon').textContent.trim() === '盼' &&
         countdownCard.querySelector('b').textContent.trim() === '期盼' &&
-        Math.abs(countdownCard.getBoundingClientRect().width - reminderCard.getBoundingClientRect().width) < 1 &&
-        Math.abs(countdownCard.getBoundingClientRect().height - reminderCard.getBoundingClientRect().height) < 1;
+        Math.abs(countdownCard.getBoundingClientRect().width - emptyCard.getBoundingClientRect().width) < 1 &&
+        Math.abs(countdownCard.getBoundingClientRect().height - emptyCard.getBoundingClientRect().height) < 1;
       var dataActions = byId('p-settings').querySelectorAll('[data-action="exportAppBackup"], [data-action="chooseAppBackup"]').length;
       var cleanupButton = byId('p-settings').querySelector('[data-action="requestCleanupOldBackups"]');
       cleanupButton.click();
@@ -1028,8 +1042,9 @@ async function run() {
         facetClip: facetClip,
         countdownHiddenInFacet: countdownHiddenInFacet,
         classicRestored: classicRestored,
-        reminderNormal: reminderNormal,
-        countdownBesideReminder: countdownBesideReminder,
+        emptyNormal: emptyNormal,
+        nowCardOk: nowCardOk,
+        countdownBesideEmpty: countdownBesideEmpty,
         dataActions: dataActions,
         cleanupButton: !!cleanupButton,
         cleanupConfirmOpened: cleanupConfirmOpened,
@@ -1054,15 +1069,16 @@ async function run() {
       facetClip: true,
       countdownHiddenInFacet: true,
       classicRestored: true,
-      reminderNormal: true,
-      countdownBesideReminder: true,
+      emptyNormal: true,
+      nowCardOk: true,
+      countdownBesideEmpty: true,
       dataActions: 2,
       cleanupButton: true,
       cleanupConfirmOpened: true,
       cleanupCalls: 1,
       aboutOpened: true,
-      changelogCount: 85,
-      aboutVersion: '6.1.0',
+      changelogCount: 86,
+      aboutVersion: '6.1.1',
       updateBackupExposed: true,
       updateCalls: 1,
       handledBack: true,
@@ -1434,6 +1450,78 @@ async function run() {
     assert.equal(todoReminderSkip.skipWhenAllDone, true);
     assert.equal(todoReminderSkip.lastNotifiedAfterSkip, true);
     assert.equal(todoReminderSkip.notifyWhenPending, true);
+
+    const nowPage = await evaluate(cdp, `(function(){
+      var today = wTodayStr();
+      var savedTodoItems = todoData.items;
+      var savedReminderItems = reminderData.items;
+      reminderData.items = [
+        { id: 'nr1', title: '喝水提醒', mode: 'daily', time: '23:59', createdAt: new Date().toISOString() },
+        { id: 'nr2', title: '吃药提醒', mode: 'daily', time: '00:01', createdAt: new Date().toISOString() }
+      ];
+      saveReminderState(false);
+      todoData.items = [
+        { id: 'nt1', title: '跑步', repeat: 'daily', createdDate: today, done: false, doneDates: {} }
+      ];
+      saveTodoState();
+      goPage(5);
+      goNowView('today');
+      var reminderRows = byId('now-reminder-list').querySelectorAll('.now-reminder-item').length;
+      var firstTime = byId('now-reminder-list').querySelector('.now-reminder-item .now-time').textContent.trim();
+      var firstTitle = byId('now-reminder-list').querySelector('.now-reminder-item .now-copy b').textContent.trim();
+      var todoRows = byId('now-todo-list').querySelectorAll('.now-todo-item').length;
+      var todoTitle = byId('now-todo-list').querySelector('.now-todo-item .now-copy b').textContent.trim();
+      var tabActive = document.querySelector('.now-tabs button.on').getAttribute('data-now-view');
+      var bodyPage = document.body.dataset.page;
+      var pNowOn = byId('p-now').classList.contains('on');
+      var pTodoOff = !byId('p-todo').classList.contains('on');
+      var homeCopy = byId('home-now-copy').textContent.trim();
+      var timeFont = getComputedStyle(byId('now-reminder-list').querySelector('.now-time')).fontFamily;
+      var nowCopyFont = getComputedStyle(byId('now-todo-list').querySelector('.now-copy b')).fontFamily;
+      var fontsDiffer = timeFont !== nowCopyFont;
+      byId('now-todo-list').querySelector('.now-check').click();
+      var doneAfterClick = todoIsDone(todoData.items.filter(function(it){ return it.id === 'nt1'; })[0], today);
+      var listRefreshed = byId('now-todo-list').querySelector('.now-todo-item.done') !== null;
+      goNowView('reminder');
+      var reminderPageOn = byId('p-reminder').classList.contains('on');
+      var tabsOnReminder = byId('p-reminder').querySelector('.now-tabs button.on').getAttribute('data-now-view') === 'reminder';
+      todoData.items = savedTodoItems;
+      saveTodoState();
+      reminderData.items = savedReminderItems;
+      saveReminderState(false);
+      return {
+        reminderRows: reminderRows,
+        firstTime: firstTime,
+        firstTitle: firstTitle,
+        todoRows: todoRows,
+        todoTitle: todoTitle,
+        tabActive: tabActive,
+        bodyPage: bodyPage,
+        pNowOn: pNowOn,
+        pTodoOff: pTodoOff,
+        homeCopy: homeCopy,
+        fontsDiffer: fontsDiffer,
+        doneAfterClick: doneAfterClick,
+        listRefreshed: listRefreshed,
+        reminderPageOn: reminderPageOn,
+        tabsOnReminder: tabsOnReminder
+      };
+    })()`);
+    assert.equal(nowPage.reminderRows, 2);
+    assert.equal(nowPage.firstTime, '00:01');
+    assert.equal(nowPage.firstTitle, '吃药提醒');
+    assert.equal(nowPage.todoRows, 1);
+    assert.equal(nowPage.todoTitle, '跑步');
+    assert.equal(nowPage.tabActive, 'today');
+    assert.equal(nowPage.bodyPage, 'now');
+    assert.equal(nowPage.pNowOn, true);
+    assert.equal(nowPage.pTodoOff, true);
+    assert.ok(nowPage.homeCopy.indexOf('今天') === 0, 'homeCopy=' + nowPage.homeCopy);
+    assert.equal(nowPage.fontsDiffer, true);
+    assert.equal(nowPage.doneAfterClick, true);
+    assert.equal(nowPage.listRefreshed, true);
+    assert.equal(nowPage.reminderPageOn, true);
+    assert.equal(nowPage.tabsOnReminder, true);
 
     const reminders = await evaluate(cdp, `(function(){
       reminderData = reminderDefaultState();

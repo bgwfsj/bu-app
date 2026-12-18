@@ -50,9 +50,9 @@
           <span class="home-icon">烟</span><b>烟酒</b>
           <small id="home-quit-copy">戒烟戒酒，慢慢来</small>
         </button>
-        <button class="home-card todo-card" data-action="goPage" data-args="[5]">
-          <span class="home-icon">记</span><b>待办</b>
-          <small id="home-todo-copy">今天没有待办</small>
+        <button class="home-card now-card" data-action="goPage" data-args="[5]">
+          <span class="home-icon">今</span><b>今天</b>
+          <small id="home-now-copy">今天要做什么</small>
         </button>
         <button class="home-card ledger-card" data-action="goPage" data-args="[6]">
           <span class="home-icon">账</span><b>记账</b>
@@ -62,10 +62,7 @@
           <span class="home-icon">盼</span><b>期盼</b>
           <small id="home-countdown-copy">下一个日子</small>
         </button>
-        <button class="home-card reminder-card" data-action="goPage" data-args="[7]">
-          <span class="home-icon">醒</span><b>提醒</b>
-          <small id="home-reminder-copy">没有独立提醒</small>
-        </button>
+        <div class="home-card home-card-empty" aria-hidden="true"></div>
       </div>
     </section>
 
@@ -519,10 +516,40 @@
       </details>
     </section>
 
+    <!-- ================= 今天：今日总览 ================= -->
+    <section class="page" id="p-now">
+      <div class="top">
+        <div class="brand"><span class="led"></span>今天</div>
+        <div class="now-tabs">
+          <button type="button" data-now-view="today" data-action="goNowView" data-args="['today']">今天</button>
+          <button type="button" data-now-view="reminder" data-action="goNowView" data-args="['reminder']">提醒</button>
+          <button type="button" data-now-view="todo" data-action="goNowView" data-args="['todo']">待办</button>
+        </div>
+      </div>
+      <div class="now-hero">
+        <div class="section-kicker" id="now-kicker">今天</div>
+        <h1 class="section-title" id="now-title">此刻，要做的事</h1>
+        <p class="section-sub" id="now-sub">会响的提醒，和要做的事，都在这里。</p>
+      </div>
+      <div class="now-block">
+        <div class="now-block-head"><b>今天会响</b><small id="now-reminder-count">0 条</small></div>
+        <div class="now-reminder-list" id="now-reminder-list"></div>
+      </div>
+      <div class="now-block">
+        <div class="now-block-head"><b>今天要做</b><small id="now-todo-count">0 件</small></div>
+        <div class="now-todo-list" id="now-todo-list"></div>
+      </div>
+    </section>
+
     <!-- ================= 每日待办 ================= -->
     <section class="page" id="p-todo">
       <div class="top">
-        <div class="brand"><span class="led"></span>待办</div>
+        <div class="brand"><span class="led"></span>今天</div>
+        <div class="now-tabs">
+          <button type="button" data-now-view="today" data-action="goNowView" data-args="['today']">今天</button>
+          <button type="button" data-now-view="reminder" data-action="goNowView" data-args="['reminder']">提醒</button>
+          <button type="button" data-now-view="todo" data-action="goNowView" data-args="['todo']">待办</button>
+        </div>
         <button class="iconbtn" id="btn-todo-menu" data-action="openTodoMenu" title="待办设置">⋯</button>
       </div>
       <div class="todo-hero">
@@ -544,7 +571,12 @@
     <!-- ================= 独立提醒 ================= -->
     <section class="page" id="p-reminder">
       <div class="top">
-        <div class="brand"><span class="led"></span>提醒</div>
+        <div class="brand"><span class="led"></span>今天</div>
+        <div class="now-tabs">
+          <button type="button" data-now-view="today" data-action="goNowView" data-args="['today']">今天</button>
+          <button type="button" data-now-view="reminder" data-action="goNowView" data-args="['reminder']">提醒</button>
+          <button type="button" data-now-view="todo" data-action="goNowView" data-args="['todo']">待办</button>
+        </div>
         <button class="iconbtn" id="btn-reminder-menu" data-action="openReminderMenu" title="提醒设置">⋯</button>
       </div>
       <div class="reminder-hero">
@@ -708,9 +740,8 @@
     <button data-page-index="2" data-action="goPage" data-args="[2]" aria-label="喝水"><span>水</span></button>
     <button data-page-index="3" data-action="goPage" data-args="[3]" aria-label="三餐"><span>饭</span></button>
     <button data-page-index="4" data-action="goPage" data-args="[4]" aria-label="烟酒"><span>烟</span></button>
-    <button data-page-index="5" data-action="goPage" data-args="[5]" aria-label="待办"><span>记</span></button>
+    <button data-page-index="5" data-action="goPage" data-args="[5]" aria-label="今天"><span>今</span></button>
     <button data-page-index="6" data-action="goPage" data-args="[6]" aria-label="记账"><span>账</span></button>
-    <button data-page-index="7" data-action="goPage" data-args="[7]" aria-label="提醒"><span>醒</span></button>
     <button data-page-index="8" data-action="goPage" data-args="[8]" aria-label="期盼"><span>盼</span></button>
   </nav>
 

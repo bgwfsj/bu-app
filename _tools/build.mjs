@@ -15,6 +15,7 @@ const styleNames = [
   '35-meals.css',
   '37-alcohol.css',
   '38-countdown.css',
+  '57-now.css',
   '40-fitness.css',
   '50-overlays.css',
   '60-clocks.css'
@@ -31,6 +32,7 @@ const scriptNames = [
   '52-meals.js',
   '54-alcohol.js',
   '55-countdown.js',
+  '56-now.js',
   '60-fitness.js',
   '70-todo.js',
   '72-home.js',

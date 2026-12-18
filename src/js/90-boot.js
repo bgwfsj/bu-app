@@ -59,9 +59,12 @@ function boot(){
       saveWorkout();
       renderWorkoutHome();
     }
-    if (todoData && page === 5) renderTodoPage();
+    if (page === 5) {
+      if (nowView === 'todo') renderTodoPage();
+      else if (nowView === 'reminder') renderReminderPage();
+      else renderNowPage();
+    }
     if (mealData && page === 3) renderMealPage();
-    if (reminderData && page === 7) renderReminderPage();
     if (alcoholData && page === 4 && S.yanView === 'drink') renderAlcoholPage();
     if (countdownData && page === 8) renderCountdownPage();
     checkTodoReminder();

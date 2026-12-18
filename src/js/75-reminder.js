@@ -302,7 +302,7 @@ function renderHomeNotice(){
     dueItems.length + ' 条</small></div>' + dueItems.map(function(item){
       var key = reminderOccurrenceKey(item, now);
       return '<div class="home-notice-row"><button class="home-notice-main"' +
-        actionAttrs('goPage', [7]) + '><span class="home-notice-dot"></span>' +
+        actionAttrs('openNowView', ['reminder']) + '><span class="home-notice-dot"></span>' +
         '<span><b>' + escHtml(item.title) + '</b><small>' + escHtml(item.time) +
         '</small></span><em>查看</em></button><button class="home-notice-close"' +
         actionAttrs('completeHomeReminder', [item.id, key]) +
