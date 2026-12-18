@@ -148,10 +148,6 @@ function moveByHorizontalSwipe(dx){
   if (page === 0 || settingsOpen || ledgerSettingsOpen) {
     return;
   }
-  if (page === 5) {
-    moveNowView(dx < 0 ? 1 : -1);
-    return;
-  }
   moveByFunctionOrder(dx < 0 ? 1 : -1);
 }
 
@@ -193,12 +189,10 @@ document.addEventListener('keydown', function(e){
   if (settingsOpen || ledgerSettingsOpen) return;
   if (e.key === 'ArrowRight') {
     if (page === 0) goPage(1);
-    else if (page === 5) moveNowView(1);
     else moveByFunctionOrder(1);
   }
   if (e.key === 'ArrowLeft' && page > 0) {
-    if (page === 5) moveNowView(-1);
-    else moveByFunctionOrder(-1);
+    moveByFunctionOrder(-1);
   }
 });
 document.addEventListener('visibilitychange', function(){

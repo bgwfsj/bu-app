@@ -226,18 +226,30 @@ async function run() {
       goPage(1);
       moveByHorizontalSwipe(1);
       var wrappedBackward = page === 8;
+      S.quitDate = Date.now() - 3600000;
+      saveS();
       goPage(5);
       goNowView('today');
       moveByHorizontalSwipe(-1);
-      var nowReminder = page === 5 && nowView === 'reminder' &&
+      var nowSwipeNext = page === 6 && nowView === 'today' &&
+        byId('p-ledger').classList.contains('on');
+      goPage(5);
+      goNowView('today');
+      moveByHorizontalSwipe(1);
+      var nowSwipePrev = page === 4 && nowView === 'today' &&
+        byId('p-quit').classList.contains('on');
+      goPage(5);
+      goNowView('today');
+      byId('p-now').querySelector('.now-tabs [data-now-view="reminder"]').click();
+      var nowTapReminder = page === 5 && nowView === 'reminder' &&
         byId('p-reminder').classList.contains('on') &&
         !byId('p-todo').classList.contains('on');
-      moveByHorizontalSwipe(-1);
-      var nowTodo = page === 5 && nowView === 'todo' &&
+      byId('p-reminder').querySelector('.now-tabs [data-now-view="todo"]').click();
+      var nowTapTodo = page === 5 && nowView === 'todo' &&
         byId('p-todo').classList.contains('on') &&
         !byId('p-reminder').classList.contains('on');
-      moveByHorizontalSwipe(-1);
-      var nowWrap = page === 5 && nowView === 'today' &&
+      byId('p-todo').querySelector('.now-tabs [data-now-view="today"]').click();
+      var nowTapWrap = page === 5 && nowView === 'today' &&
         byId('p-now').classList.contains('on');
       goPage(6);
       moveByHorizontalSwipe(-1);
@@ -271,9 +283,11 @@ async function run() {
         homeLocked: homeLocked,
         wrappedForward: wrappedForward,
         wrappedBackward: wrappedBackward,
-        nowReminder: nowReminder,
-        nowTodo: nowTodo,
-        nowWrap: nowWrap,
+        nowSwipeNext: nowSwipeNext,
+        nowSwipePrev: nowSwipePrev,
+        nowTapReminder: nowTapReminder,
+        nowTapTodo: nowTapTodo,
+        nowTapWrap: nowTapWrap,
         countdownNext: countdownNext,
         handledBack: handledBack,
         pagerLabels: pagerLabels,
@@ -289,9 +303,11 @@ async function run() {
       homeLocked: true,
       wrappedForward: true,
       wrappedBackward: true,
-      nowReminder: true,
-      nowTodo: true,
-      nowWrap: true,
+      nowSwipeNext: true,
+      nowSwipePrev: true,
+      nowTapReminder: true,
+      nowTapTodo: true,
+      nowTapWrap: true,
       countdownNext: true,
       handledBack: true,
       pagerLabels: ['练', '水', '饭', '烟', '今', '账', '盼'],
@@ -1077,8 +1093,8 @@ async function run() {
       cleanupConfirmOpened: true,
       cleanupCalls: 1,
       aboutOpened: true,
-      changelogCount: 87,
-      aboutVersion: '6.1.2',
+      changelogCount: 88,
+      aboutVersion: '6.1.3',
       updateBackupExposed: true,
       updateCalls: 1,
       handledBack: true,
@@ -1473,8 +1489,8 @@ async function run() {
       var todoTitle = byId('now-todo-list').querySelector('.now-todo-item .now-copy b').textContent.trim();
       var tabActive = document.querySelector('.now-tabs [data-now-view].on').getAttribute('data-now-view');
       var nowTabs = byId('p-now').querySelector('.now-tabs');
-      var tabsNotClickable = nowTabs.querySelectorAll('[data-action]').length === 0 &&
-        nowTabs.querySelectorAll('span').length === 3;
+      var tabsClickable = nowTabs.querySelectorAll('button[data-action="goNowView"]').length === 3 &&
+        nowTabs.querySelectorAll('[data-now-view]').length === 3;
       var bodyPage = document.body.dataset.page;
       var pNowOn = byId('p-now').classList.contains('on');
       var pTodoOff = !byId('p-todo').classList.contains('on');
@@ -1482,17 +1498,19 @@ async function run() {
       var timeFont = getComputedStyle(byId('now-reminder-list').querySelector('.now-time')).fontFamily;
       var nowCopyFont = getComputedStyle(byId('now-todo-list').querySelector('.now-copy b')).fontFamily;
       var fontsDiffer = timeFont !== nowCopyFont;
-      var reminderCheck = byId('now-reminder-list').querySelector('.now-reminder-check');
-      reminderCheck.click();
+      var reminderRow = byId('now-reminder-list').querySelector('.now-reminder-item');
+      reminderRow.click();
+      var rowClickKeepsView = page === 5 && nowView === 'today';
       var reminderDone = reminderData.completedOccurrences['nr2|' + today + '|00:01'] === true ||
         reminderData.handledOccurrences['nr2|' + today + '|00:01'] === true;
       var reminderStruck = byId('now-reminder-list').querySelector('.now-reminder-item.done') !== null;
-      reminderCheck = byId('now-reminder-list').querySelector('.now-reminder-check');
-      reminderCheck.click();
+      reminderRow = byId('now-reminder-list').querySelector('.now-reminder-item');
+      reminderRow.click();
       var reminderRestored = !(reminderData.completedOccurrences['nr2|' + today + '|00:01'] ||
         reminderData.handledOccurrences['nr2|' + today + '|00:01']);
       var reminderRowNormal = byId('now-reminder-list').querySelectorAll('.now-reminder-item.done').length === 0;
-      byId('now-todo-list').querySelector('.now-check').click();
+      byId('now-todo-list').querySelector('.now-todo-item').click();
+      var todoClickKeepsView = page === 5 && nowView === 'today';
       var doneAfterClick = todoIsDone(todoData.items.filter(function(it){ return it.id === 'nt1'; })[0], today);
       var listRefreshed = byId('now-todo-list').querySelector('.now-todo-item.done') !== null;
       goNowView('reminder');
@@ -1509,7 +1527,9 @@ async function run() {
         todoRows: todoRows,
         todoTitle: todoTitle,
         tabActive: tabActive,
-        tabsNotClickable: tabsNotClickable,
+        tabsClickable: tabsClickable,
+        rowClickKeepsView: rowClickKeepsView,
+        todoClickKeepsView: todoClickKeepsView,
         bodyPage: bodyPage,
         pNowOn: pNowOn,
         pTodoOff: pTodoOff,
@@ -1531,7 +1551,9 @@ async function run() {
     assert.equal(nowPage.todoRows, 1);
     assert.equal(nowPage.todoTitle, '跑步');
     assert.equal(nowPage.tabActive, 'today');
-    assert.equal(nowPage.tabsNotClickable, true);
+    assert.equal(nowPage.tabsClickable, true);
+    assert.equal(nowPage.rowClickKeepsView, true);
+    assert.equal(nowPage.todoClickKeepsView, true);
     assert.equal(nowPage.bodyPage, 'now');
     assert.equal(nowPage.pNowOn, true);
     assert.equal(nowPage.pTodoOff, true);

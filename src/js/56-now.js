@@ -33,13 +33,12 @@ function renderNowPage(){
       var item = row.item;
       return '<div class="now-reminder-item' +
         (row.done ? ' done' : '') + (row.passed ? ' passed' : '') + '"' +
-        actionAttrs('openNowView', ['reminder']) + '>' +
+        actionAttrs('toggleNowReminder', [item.id, row.key]) + '>' +
         '<span class="now-time">' + escHtml(item.time) + '</span>' +
         '<span class="now-copy"><b>' + escHtml(item.title) + '</b>' +
         '<small>' + escHtml(reminderRuleText(item)) + '</small></span>' +
-        '<button class="now-check now-reminder-check"' +
-        actionAttrs('toggleNowReminder', [item.id, row.key]) +
-        ' aria-label="切换本次完成">' + (row.done ? '✓' : '') + '</button></div>';
+        '<span class="now-check now-reminder-check" aria-label="切换本次完成">' +
+        (row.done ? '✓' : '') + '</span></div>';
     }).join('') : '<div class="now-empty">今天没有会响的提醒</div>';
   }
 
@@ -56,9 +55,8 @@ function renderNowPage(){
     todoList.innerHTML = todoRows.length ? todoRows.map(function(row){
       var item = row.item;
       return '<div class="now-todo-item' + (row.done ? ' done' : '') + '"' +
-        actionAttrs('openNowView', ['todo']) + '>' +
-        '<button class="now-check"' + actionAttrs('toggleTodo', [item.id]) +
-        ' aria-label="切换完成">' + (row.done ? '✓' : '') + '</button>' +
+        actionAttrs('toggleTodo', [item.id]) + '>' +
+        '<span class="now-check" aria-label="切换完成">' + (row.done ? '✓' : '') + '</span>' +
         '<span class="now-copy"><b>' + escHtml(item.title) + '</b>' +
         '<small>' + escHtml(todoRepeatText(item)) + '</small></span></div>';
     }).join('') : '<div class="now-empty">今天没有待办</div>';

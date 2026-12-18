@@ -4,15 +4,18 @@ body[data-page="now"]::before{
     radial-gradient(70% 42% at 30% -6%,rgba(11,142,214,.12),transparent 70%),
     radial-gradient(55% 42% at 92% 104%,rgba(232,141,58,.09),transparent 72%);
 }
+body[data-page="now"] .top{position:relative}
 .now-tabs{
+  position:absolute;left:50%;transform:translateX(-50%);
   display:flex;align-items:center;gap:2px;padding:2px;border-radius:999px;
   border:1px solid rgba(11,142,214,.12);background:rgba(255,255,255,.66)
 }
-.now-tabs span{
+.now-tabs button{
   color:#7d919d;font-size:11px;letter-spacing:.08em;
-  padding:5px 10px;border-radius:999px;user-select:none
+  padding:5px 10px;border-radius:999px;user-select:none;
+  border:0;background:transparent;font-family:inherit;cursor:pointer
 }
-.now-tabs span.on{
+.now-tabs button.on{
   background:linear-gradient(135deg,rgba(11,142,214,.13),rgba(10,168,122,.12));
   color:#1f6685;font-weight:600
 }
@@ -59,7 +62,7 @@ body[data-page="now"]::before{
 .now-check{
   flex:0 0 22px;width:22px;height:22px;border-radius:50%;
   border:1.5px solid rgba(83,103,111,.32);background:transparent;
-  color:#fff;font-size:12px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:.2s
+  color:#fff;font-size:12px;line-height:1;display:grid;place-items:center;transition:.2s
 }
 .now-todo-item.done .now-check{
   border-color:#0a8b67;background:linear-gradient(135deg,#12a87d,#0a8b67);color:#fff

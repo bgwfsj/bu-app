@@ -1406,15 +1406,18 @@ body[data-page="now"]::before{
     radial-gradient(70% 42% at 30% -6%,rgba(11,142,214,.12),transparent 70%),
     radial-gradient(55% 42% at 92% 104%,rgba(232,141,58,.09),transparent 72%);
 }
+body[data-page="now"] .top{position:relative}
 .now-tabs{
+  position:absolute;left:50%;transform:translateX(-50%);
   display:flex;align-items:center;gap:2px;padding:2px;border-radius:999px;
   border:1px solid rgba(11,142,214,.12);background:rgba(255,255,255,.66)
 }
-.now-tabs span{
+.now-tabs button{
   color:#7d919d;font-size:11px;letter-spacing:.08em;
-  padding:5px 10px;border-radius:999px;user-select:none
+  padding:5px 10px;border-radius:999px;user-select:none;
+  border:0;background:transparent;font-family:inherit;cursor:pointer
 }
-.now-tabs span.on{
+.now-tabs button.on{
   background:linear-gradient(135deg,rgba(11,142,214,.13),rgba(10,168,122,.12));
   color:#1f6685;font-weight:600
 }
@@ -1461,7 +1464,7 @@ body[data-page="now"]::before{
 .now-check{
   flex:0 0 22px;width:22px;height:22px;border-radius:50%;
   border:1.5px solid rgba(83,103,111,.32);background:transparent;
-  color:#fff;font-size:12px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:.2s
+  color:#fff;font-size:12px;line-height:1;display:grid;place-items:center;transition:.2s
 }
 .now-todo-item.done .now-check{
   border-color:#0a8b67;background:linear-gradient(135deg,#12a87d,#0a8b67);color:#fff
@@ -2426,9 +2429,9 @@ body[data-page="fitness"]::before{
       <div class="top">
         <div class="brand"><span class="led"></span>今天</div>
         <div class="now-tabs" aria-label="当前视图">
-          <span data-now-view="today">今天</span>
-          <span data-now-view="reminder">提醒</span>
-          <span data-now-view="todo">待办</span>
+          <button type="button" data-action="goNowView" data-args='["today"]' data-now-view="today">今天</button>
+          <button type="button" data-action="goNowView" data-args='["reminder"]' data-now-view="reminder">提醒</button>
+          <button type="button" data-action="goNowView" data-args='["todo"]' data-now-view="todo">待办</button>
         </div>
       </div>
       <div class="now-hero">
@@ -2451,9 +2454,9 @@ body[data-page="fitness"]::before{
       <div class="top">
         <div class="brand"><span class="led"></span>今天</div>
         <div class="now-tabs" aria-label="当前视图">
-          <span data-now-view="today">今天</span>
-          <span data-now-view="reminder">提醒</span>
-          <span data-now-view="todo">待办</span>
+          <button type="button" data-action="goNowView" data-args='["today"]' data-now-view="today">今天</button>
+          <button type="button" data-action="goNowView" data-args='["reminder"]' data-now-view="reminder">提醒</button>
+          <button type="button" data-action="goNowView" data-args='["todo"]' data-now-view="todo">待办</button>
         </div>
         <button class="iconbtn" id="btn-todo-menu" data-action="openTodoMenu" title="待办设置">⋯</button>
       </div>
@@ -2478,9 +2481,9 @@ body[data-page="fitness"]::before{
       <div class="top">
         <div class="brand"><span class="led"></span>今天</div>
         <div class="now-tabs" aria-label="当前视图">
-          <span data-now-view="today">今天</span>
-          <span data-now-view="reminder">提醒</span>
-          <span data-now-view="todo">待办</span>
+          <button type="button" data-action="goNowView" data-args='["today"]' data-now-view="today">今天</button>
+          <button type="button" data-action="goNowView" data-args='["reminder"]' data-now-view="reminder">提醒</button>
+          <button type="button" data-action="goNowView" data-args='["todo"]' data-now-view="todo">待办</button>
         </div>
         <button class="iconbtn" id="btn-reminder-menu" data-action="openReminderMenu" title="提醒设置">⋯</button>
       </div>
@@ -3189,6 +3192,7 @@ byId('mask').addEventListener('click', closeSheet);
    应用版本记录
    ============================================================ */
 var APP_CHANGELOG = [
+  { version: '6.1.3', date: '2026-12-18', changes: ['“今天”入口顶部“今天/提醒/待办”改为可点按切换，并居中放置在最上方；入口内三个子页不再左右滑动切换。', '“今天”总览里的提醒和待办条目改为点一下完成、再点取消完成，不再跳转到对应页面。'] },
   { version: '6.1.2', date: '2026-12-18', changes: ['“今天”入口顶部“今天/提醒/待办”改为纯状态指示，点按不再切换页面。', '首页“今天”总览里的提醒可以直接点掉（本次不再提醒），再点一下恢复。'] },
   { version: '6.1.1', date: '2026-12-18', changes: ['待办与提醒合并为“今天”入口：首页原“待办”块改为“今天”，原“提醒”块留空。', '入口内三个页面左右滑动、首尾相连：今天（总览）、提醒、待办，顶部有小字可点切换。', '今天总览分上下两段：上段“今天会响”按时间列出今天触发的提醒，用等宽数字字体和时间徽标，过点置灰、处理过划线；下段“今天要做”列出今日待办，圆圈可直接点掉，用普通字体和周期小字。', '底部传送顺序同步为：练、水、饭、烟、今、账、盼。'] },
   { version: '6.1.0', date: '2026-12-03', changes: ['“期盼”页添加日子移到右上角，底部大按钮移除。', '日子支持置顶：置顶的日子固定显示在最上方，标签标注“置顶”；其余日子照常按时间先后排列。', '日子支持“收起来”：收起的日子从主列表移到底部“收起来的 N 个日子”折叠列表，首页最近日子不再统计它。', '修复农历日期命名（如春节显示“农历 正月初一”，不再出现“正月初正”），修复公历日期月份显示错误。', '“烟酒”页左上角改为“绿点 烟 / 绿点 酒”＋“轻触”，点击切换烟酒视图。'] },
@@ -4392,10 +4396,6 @@ function moveByHorizontalSwipe(dx){
   if (page === 0 || settingsOpen || ledgerSettingsOpen) {
     return;
   }
-  if (page === 5) {
-    moveNowView(dx < 0 ? 1 : -1);
-    return;
-  }
   moveByFunctionOrder(dx < 0 ? 1 : -1);
 }
 
@@ -4437,12 +4437,10 @@ document.addEventListener('keydown', function(e){
   if (settingsOpen || ledgerSettingsOpen) return;
   if (e.key === 'ArrowRight') {
     if (page === 0) goPage(1);
-    else if (page === 5) moveNowView(1);
     else moveByFunctionOrder(1);
   }
   if (e.key === 'ArrowLeft' && page > 0) {
-    if (page === 5) moveNowView(-1);
-    else moveByFunctionOrder(-1);
+    moveByFunctionOrder(-1);
   }
 });
 document.addEventListener('visibilitychange', function(){
@@ -6800,13 +6798,12 @@ function renderNowPage(){
       var item = row.item;
       return '<div class="now-reminder-item' +
         (row.done ? ' done' : '') + (row.passed ? ' passed' : '') + '"' +
-        actionAttrs('openNowView', ['reminder']) + '>' +
+        actionAttrs('toggleNowReminder', [item.id, row.key]) + '>' +
         '<span class="now-time">' + escHtml(item.time) + '</span>' +
         '<span class="now-copy"><b>' + escHtml(item.title) + '</b>' +
         '<small>' + escHtml(reminderRuleText(item)) + '</small></span>' +
-        '<button class="now-check now-reminder-check"' +
-        actionAttrs('toggleNowReminder', [item.id, row.key]) +
-        ' aria-label="切换本次完成">' + (row.done ? '✓' : '') + '</button></div>';
+        '<span class="now-check now-reminder-check" aria-label="切换本次完成">' +
+        (row.done ? '✓' : '') + '</span></div>';
     }).join('') : '<div class="now-empty">今天没有会响的提醒</div>';
   }
 
@@ -6823,9 +6820,8 @@ function renderNowPage(){
     todoList.innerHTML = todoRows.length ? todoRows.map(function(row){
       var item = row.item;
       return '<div class="now-todo-item' + (row.done ? ' done' : '') + '"' +
-        actionAttrs('openNowView', ['todo']) + '>' +
-        '<button class="now-check"' + actionAttrs('toggleTodo', [item.id]) +
-        ' aria-label="切换完成">' + (row.done ? '✓' : '') + '</button>' +
+        actionAttrs('toggleTodo', [item.id]) + '>' +
+        '<span class="now-check" aria-label="切换完成">' + (row.done ? '✓' : '') + '</span>' +
         '<span class="now-copy"><b>' + escHtml(item.title) + '</b>' +
         '<small>' + escHtml(todoRepeatText(item)) + '</small></span></div>';
     }).join('') : '<div class="now-empty">今天没有待办</div>';
