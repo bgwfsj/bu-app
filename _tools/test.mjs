@@ -1077,8 +1077,8 @@ async function run() {
       cleanupConfirmOpened: true,
       cleanupCalls: 1,
       aboutOpened: true,
-      changelogCount: 86,
-      aboutVersion: '6.1.1',
+      changelogCount: 87,
+      aboutVersion: '6.1.2',
       updateBackupExposed: true,
       updateCalls: 1,
       handledBack: true,
@@ -1471,7 +1471,10 @@ async function run() {
       var firstTitle = byId('now-reminder-list').querySelector('.now-reminder-item .now-copy b').textContent.trim();
       var todoRows = byId('now-todo-list').querySelectorAll('.now-todo-item').length;
       var todoTitle = byId('now-todo-list').querySelector('.now-todo-item .now-copy b').textContent.trim();
-      var tabActive = document.querySelector('.now-tabs button.on').getAttribute('data-now-view');
+      var tabActive = document.querySelector('.now-tabs [data-now-view].on').getAttribute('data-now-view');
+      var nowTabs = byId('p-now').querySelector('.now-tabs');
+      var tabsNotClickable = nowTabs.querySelectorAll('[data-action]').length === 0 &&
+        nowTabs.querySelectorAll('span').length === 3;
       var bodyPage = document.body.dataset.page;
       var pNowOn = byId('p-now').classList.contains('on');
       var pTodoOff = !byId('p-todo').classList.contains('on');
@@ -1479,12 +1482,22 @@ async function run() {
       var timeFont = getComputedStyle(byId('now-reminder-list').querySelector('.now-time')).fontFamily;
       var nowCopyFont = getComputedStyle(byId('now-todo-list').querySelector('.now-copy b')).fontFamily;
       var fontsDiffer = timeFont !== nowCopyFont;
+      var reminderCheck = byId('now-reminder-list').querySelector('.now-reminder-check');
+      reminderCheck.click();
+      var reminderDone = reminderData.completedOccurrences['nr2|' + today + '|00:01'] === true ||
+        reminderData.handledOccurrences['nr2|' + today + '|00:01'] === true;
+      var reminderStruck = byId('now-reminder-list').querySelector('.now-reminder-item.done') !== null;
+      reminderCheck = byId('now-reminder-list').querySelector('.now-reminder-check');
+      reminderCheck.click();
+      var reminderRestored = !(reminderData.completedOccurrences['nr2|' + today + '|00:01'] ||
+        reminderData.handledOccurrences['nr2|' + today + '|00:01']);
+      var reminderRowNormal = byId('now-reminder-list').querySelectorAll('.now-reminder-item.done').length === 0;
       byId('now-todo-list').querySelector('.now-check').click();
       var doneAfterClick = todoIsDone(todoData.items.filter(function(it){ return it.id === 'nt1'; })[0], today);
       var listRefreshed = byId('now-todo-list').querySelector('.now-todo-item.done') !== null;
       goNowView('reminder');
       var reminderPageOn = byId('p-reminder').classList.contains('on');
-      var tabsOnReminder = byId('p-reminder').querySelector('.now-tabs button.on').getAttribute('data-now-view') === 'reminder';
+      var tabsOnReminder = byId('p-reminder').querySelector('.now-tabs [data-now-view].on').getAttribute('data-now-view') === 'reminder';
       todoData.items = savedTodoItems;
       saveTodoState();
       reminderData.items = savedReminderItems;
@@ -1496,11 +1509,16 @@ async function run() {
         todoRows: todoRows,
         todoTitle: todoTitle,
         tabActive: tabActive,
+        tabsNotClickable: tabsNotClickable,
         bodyPage: bodyPage,
         pNowOn: pNowOn,
         pTodoOff: pTodoOff,
         homeCopy: homeCopy,
         fontsDiffer: fontsDiffer,
+        reminderDone: reminderDone,
+        reminderStruck: reminderStruck,
+        reminderRestored: reminderRestored,
+        reminderRowNormal: reminderRowNormal,
         doneAfterClick: doneAfterClick,
         listRefreshed: listRefreshed,
         reminderPageOn: reminderPageOn,
@@ -1513,11 +1531,16 @@ async function run() {
     assert.equal(nowPage.todoRows, 1);
     assert.equal(nowPage.todoTitle, '跑步');
     assert.equal(nowPage.tabActive, 'today');
+    assert.equal(nowPage.tabsNotClickable, true);
     assert.equal(nowPage.bodyPage, 'now');
     assert.equal(nowPage.pNowOn, true);
     assert.equal(nowPage.pTodoOff, true);
     assert.ok(nowPage.homeCopy.indexOf('今天') === 0, 'homeCopy=' + nowPage.homeCopy);
     assert.equal(nowPage.fontsDiffer, true);
+    assert.equal(nowPage.reminderDone, true);
+    assert.equal(nowPage.reminderStruck, true);
+    assert.equal(nowPage.reminderRestored, true);
+    assert.equal(nowPage.reminderRowNormal, true);
     assert.equal(nowPage.doneAfterClick, true);
     assert.equal(nowPage.listRefreshed, true);
     assert.equal(nowPage.reminderPageOn, true);

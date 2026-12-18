@@ -17,8 +17,8 @@ function goNowView(v){
     section.classList.toggle('on', on);
     section.setAttribute('aria-hidden', on ? 'false' : 'true');
   });
-  each(bySelector('.now-tabs button'), function(btn){
-    btn.classList.toggle('on', btn.getAttribute('data-now-view') === v);
+  each(bySelector('.now-tabs [data-now-view]'), function(tab){
+    tab.classList.toggle('on', tab.getAttribute('data-now-view') === v);
   });
   if (v === 'today') renderNowPage();
   if (v === 'reminder') renderReminderPage();

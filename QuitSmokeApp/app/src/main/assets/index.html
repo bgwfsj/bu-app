@@ -1410,15 +1410,14 @@ body[data-page="now"]::before{
   display:flex;align-items:center;gap:2px;padding:2px;border-radius:999px;
   border:1px solid rgba(11,142,214,.12);background:rgba(255,255,255,.66)
 }
-.now-tabs button{
-  border:0;background:transparent;color:#7d919d;font-size:11px;letter-spacing:.08em;
-  padding:5px 10px;border-radius:999px;cursor:pointer;transition:.2s
+.now-tabs span{
+  color:#7d919d;font-size:11px;letter-spacing:.08em;
+  padding:5px 10px;border-radius:999px;user-select:none
 }
-.now-tabs button.on{
+.now-tabs span.on{
   background:linear-gradient(135deg,rgba(11,142,214,.13),rgba(10,168,122,.12));
   color:#1f6685;font-weight:600
 }
-.now-tabs button:active{transform:scale(.96)}
 .now-hero{margin:2px 0 14px}
 .now-block{margin-bottom:16px}
 .now-block-head{
@@ -1438,7 +1437,7 @@ body[data-page="now"]::before{
   flex:0 0 54px;font:300 17px var(--font-mono);font-variant-numeric:tabular-nums;
   letter-spacing:-.02em;color:#0b83c3
 }
-.now-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
+.now-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
 .now-copy b{
   font-size:13.5px;font-weight:500;color:#173a4e;letter-spacing:.02em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis
@@ -1448,6 +1447,10 @@ body[data-page="now"]::before{
 .now-reminder-item.passed .now-time{color:#9aaab4}
 .now-reminder-item.done .now-copy b{
   text-decoration:line-through;text-decoration-color:rgba(11,142,214,.45);opacity:.58
+}
+.now-reminder-item .now-check{border-color:rgba(11,142,214,.42);flex:0 0 22px}
+.now-reminder-item.done .now-check{
+  border-color:#0b83c3;background:linear-gradient(135deg,#36aee0,#0b83c3);color:#fff
 }
 .now-todo-item{
   display:flex;align-items:center;gap:11px;padding:11px 14px;border-radius:14px;
@@ -2422,10 +2425,10 @@ body[data-page="fitness"]::before{
     <section class="page" id="p-now">
       <div class="top">
         <div class="brand"><span class="led"></span>今天</div>
-        <div class="now-tabs">
-          <button type="button" data-now-view="today" data-action="goNowView" data-args="['today']">今天</button>
-          <button type="button" data-now-view="reminder" data-action="goNowView" data-args="['reminder']">提醒</button>
-          <button type="button" data-now-view="todo" data-action="goNowView" data-args="['todo']">待办</button>
+        <div class="now-tabs" aria-label="当前视图">
+          <span data-now-view="today">今天</span>
+          <span data-now-view="reminder">提醒</span>
+          <span data-now-view="todo">待办</span>
         </div>
       </div>
       <div class="now-hero">
@@ -2447,10 +2450,10 @@ body[data-page="fitness"]::before{
     <section class="page" id="p-todo">
       <div class="top">
         <div class="brand"><span class="led"></span>今天</div>
-        <div class="now-tabs">
-          <button type="button" data-now-view="today" data-action="goNowView" data-args="['today']">今天</button>
-          <button type="button" data-now-view="reminder" data-action="goNowView" data-args="['reminder']">提醒</button>
-          <button type="button" data-now-view="todo" data-action="goNowView" data-args="['todo']">待办</button>
+        <div class="now-tabs" aria-label="当前视图">
+          <span data-now-view="today">今天</span>
+          <span data-now-view="reminder">提醒</span>
+          <span data-now-view="todo">待办</span>
         </div>
         <button class="iconbtn" id="btn-todo-menu" data-action="openTodoMenu" title="待办设置">⋯</button>
       </div>
@@ -2474,10 +2477,10 @@ body[data-page="fitness"]::before{
     <section class="page" id="p-reminder">
       <div class="top">
         <div class="brand"><span class="led"></span>今天</div>
-        <div class="now-tabs">
-          <button type="button" data-now-view="today" data-action="goNowView" data-args="['today']">今天</button>
-          <button type="button" data-now-view="reminder" data-action="goNowView" data-args="['reminder']">提醒</button>
-          <button type="button" data-now-view="todo" data-action="goNowView" data-args="['todo']">待办</button>
+        <div class="now-tabs" aria-label="当前视图">
+          <span data-now-view="today">今天</span>
+          <span data-now-view="reminder">提醒</span>
+          <span data-now-view="todo">待办</span>
         </div>
         <button class="iconbtn" id="btn-reminder-menu" data-action="openReminderMenu" title="提醒设置">⋯</button>
       </div>
@@ -2757,6 +2760,7 @@ var APP_ACTION_NAMES = {
   goPage: true,
   goNowView: true,
   openNowView: true,
+  toggleNowReminder: true,
   closeSheet: true,
   resolveAppConfirm: true,
   exportAppBackup: true,
@@ -3185,6 +3189,7 @@ byId('mask').addEventListener('click', closeSheet);
    应用版本记录
    ============================================================ */
 var APP_CHANGELOG = [
+  { version: '6.1.2', date: '2026-12-18', changes: ['“今天”入口顶部“今天/提醒/待办”改为纯状态指示，点按不再切换页面。', '首页“今天”总览里的提醒可以直接点掉（本次不再提醒），再点一下恢复。'] },
   { version: '6.1.1', date: '2026-12-18', changes: ['待办与提醒合并为“今天”入口：首页原“待办”块改为“今天”，原“提醒”块留空。', '入口内三个页面左右滑动、首尾相连：今天（总览）、提醒、待办，顶部有小字可点切换。', '今天总览分上下两段：上段“今天会响”按时间列出今天触发的提醒，用等宽数字字体和时间徽标，过点置灰、处理过划线；下段“今天要做”列出今日待办，圆圈可直接点掉，用普通字体和周期小字。', '底部传送顺序同步为：练、水、饭、烟、今、账、盼。'] },
   { version: '6.1.0', date: '2026-12-03', changes: ['“期盼”页添加日子移到右上角，底部大按钮移除。', '日子支持置顶：置顶的日子固定显示在最上方，标签标注“置顶”；其余日子照常按时间先后排列。', '日子支持“收起来”：收起的日子从主列表移到底部“收起来的 N 个日子”折叠列表，首页最近日子不再统计它。', '修复农历日期命名（如春节显示“农历 正月初一”，不再出现“正月初正”），修复公历日期月份显示错误。', '“烟酒”页左上角改为“绿点 烟 / 绿点 酒”＋“轻触”，点击切换烟酒视图。'] },
   { version: '6.0.25', date: '2026-12-02', changes: ['“戒烟”与“酒记”合并为“烟酒”：进入默认显示戒烟视图，右上角“绿点 烟 / 绿点 酒”一键切换，酒记整体保留原功能。', '戒烟视图上方新增分段切换（戒烟计时 / 抽烟统计），不再依赖点品牌切换。', '原“酒记”页改为“倒计时”页：默认显示元旦、春节、清明、五一、十一、圣诞、万圣、端午、中秋九个节日（春节/端午/中秋按农历）；可添加公历或农历的日子，必须选择分组。', '倒计时分组：默认节日、生日、事件，可新增/改名/删除；分组分“每年倒计时”和“仅一次”，每年组过完自动算下一年，仅一次组显示“N 天前”。', '首页副文案显示最近一个倒计时；底部导航顺序调整为：练、水、饭、烟、记、账、醒、倒。'] },
@@ -4256,8 +4261,8 @@ function goNowView(v){
     section.classList.toggle('on', on);
     section.setAttribute('aria-hidden', on ? 'false' : 'true');
   });
-  each(bySelector('.now-tabs button'), function(btn){
-    btn.classList.toggle('on', btn.getAttribute('data-now-view') === v);
+  each(bySelector('.now-tabs [data-now-view]'), function(tab){
+    tab.classList.toggle('on', tab.getAttribute('data-now-view') === v);
   });
   if (v === 'today') renderNowPage();
   if (v === 'reminder') renderReminderPage();
@@ -6780,6 +6785,7 @@ function renderNowPage(){
         var key = reminderOccurrenceKey(item, today);
         return {
           item: item,
+          key: key,
           done: !!reminderData.completedOccurrences[key] ||
             !!reminderData.handledOccurrences[key],
           passed: String(item.time) <= nowStr
@@ -6797,7 +6803,10 @@ function renderNowPage(){
         actionAttrs('openNowView', ['reminder']) + '>' +
         '<span class="now-time">' + escHtml(item.time) + '</span>' +
         '<span class="now-copy"><b>' + escHtml(item.title) + '</b>' +
-        '<small>' + escHtml(reminderRuleText(item)) + '</small></span></div>';
+        '<small>' + escHtml(reminderRuleText(item)) + '</small></span>' +
+        '<button class="now-check now-reminder-check"' +
+        actionAttrs('toggleNowReminder', [item.id, row.key]) +
+        ' aria-label="切换本次完成">' + (row.done ? '✓' : '') + '</button></div>';
     }).join('') : '<div class="now-empty">今天没有会响的提醒</div>';
   }
 
@@ -6821,6 +6830,52 @@ function renderNowPage(){
         '<small>' + escHtml(todoRepeatText(item)) + '</small></span></div>';
     }).join('') : '<div class="now-empty">今天没有待办</div>';
   }
+}
+
+/* 今天总览里直接点掉 / 恢复一条提醒 */
+function toggleNowReminder(id, occurrenceKey){
+  var item = reminderItemById(id);
+  if (!item) return;
+  if (item.mode === 'once') {
+    reminderData.handledOccurrences[occurrenceKey] = true;
+    reminderData.completedOccurrences[occurrenceKey] = true;
+    reminderData.items = reminderData.items.filter(function(saved){ return saved.id !== id; });
+    item.archivedAt = Date.now();
+    item.archiveReason = 'completed';
+    reminderData.archived.push(item);
+    saveReminderState(false);
+    refreshNowViews();
+    toast('本次提醒已确认');
+    return;
+  }
+  var wasDone = !!(reminderData.completedOccurrences[occurrenceKey] ||
+    reminderData.handledOccurrences[occurrenceKey]);
+  if (wasDone) {
+    delete reminderData.completedOccurrences[occurrenceKey];
+    delete reminderData.handledOccurrences[occurrenceKey];
+    if (item.skipNextKey === occurrenceKey) delete item.skipNextKey;
+  } else {
+    var now = new Date();
+    var occurs = reminderOccursOnDate(item, now) ?
+      new Date(now.getFullYear(), now.getMonth(), now.getDate(),
+        parseInt(item.time.split(':')[0], 10), parseInt(item.time.split(':')[1], 10), 0, 0) :
+      reminderNextDate(item);
+    var key = occurs && !isNaN(occurs.getTime()) ?
+      reminderOccurrenceKey(item, occurs) : occurrenceKey;
+    reminderData.handledOccurrences[key] = true;
+    reminderData.completedOccurrences[key] = true;
+    if (occurs && occurs.getTime() > Date.now()) item.skipNextKey = key;
+  }
+  saveReminderState(false);
+  refreshNowViews();
+  toast(wasDone ? '已恢复，本次会照常提醒' : '已确认，本次不再提醒');
+}
+
+function refreshNowViews(){
+  renderNowPage();
+  if (page === 5 && nowView === 'reminder') renderReminderPage();
+  renderHomeNotice();
+  renderDashboard();
 }
 
 /* 60-fitness.js */

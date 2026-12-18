@@ -100,6 +100,7 @@ var APP_ACTION_NAMES = {
   goPage: true,
   goNowView: true,
   openNowView: true,
+  toggleNowReminder: true,
   closeSheet: true,
   resolveAppConfirm: true,
   exportAppBackup: true,

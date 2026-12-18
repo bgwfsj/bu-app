@@ -8,15 +8,14 @@ body[data-page="now"]::before{
   display:flex;align-items:center;gap:2px;padding:2px;border-radius:999px;
   border:1px solid rgba(11,142,214,.12);background:rgba(255,255,255,.66)
 }
-.now-tabs button{
-  border:0;background:transparent;color:#7d919d;font-size:11px;letter-spacing:.08em;
-  padding:5px 10px;border-radius:999px;cursor:pointer;transition:.2s
+.now-tabs span{
+  color:#7d919d;font-size:11px;letter-spacing:.08em;
+  padding:5px 10px;border-radius:999px;user-select:none
 }
-.now-tabs button.on{
+.now-tabs span.on{
   background:linear-gradient(135deg,rgba(11,142,214,.13),rgba(10,168,122,.12));
   color:#1f6685;font-weight:600
 }
-.now-tabs button:active{transform:scale(.96)}
 .now-hero{margin:2px 0 14px}
 .now-block{margin-bottom:16px}
 .now-block-head{
@@ -36,7 +35,7 @@ body[data-page="now"]::before{
   flex:0 0 54px;font:300 17px var(--font-mono);font-variant-numeric:tabular-nums;
   letter-spacing:-.02em;color:#0b83c3
 }
-.now-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
+.now-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
 .now-copy b{
   font-size:13.5px;font-weight:500;color:#173a4e;letter-spacing:.02em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis
@@ -46,6 +45,10 @@ body[data-page="now"]::before{
 .now-reminder-item.passed .now-time{color:#9aaab4}
 .now-reminder-item.done .now-copy b{
   text-decoration:line-through;text-decoration-color:rgba(11,142,214,.45);opacity:.58
+}
+.now-reminder-item .now-check{border-color:rgba(11,142,214,.42);flex:0 0 22px}
+.now-reminder-item.done .now-check{
+  border-color:#0b83c3;background:linear-gradient(135deg,#36aee0,#0b83c3);color:#fff
 }
 .now-todo-item{
   display:flex;align-items:center;gap:11px;padding:11px 14px;border-radius:14px;
