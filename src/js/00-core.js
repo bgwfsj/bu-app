@@ -167,6 +167,8 @@ var APP_ACTION_NAMES = {
   toggleYanView: true,
   setYanSmokeView: true,
   openCountdownMenu: true,
+  openCountdownFilter: true,
+  setCountdownFilter: true,
   openCountdownAddForm: true,
   openCountdownEditForm: true,
   openCountdownGroups: true,

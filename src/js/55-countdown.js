@@ -12,6 +12,7 @@ var COUNTDOWN_DEFAULT_ITEMS = [
   { id: 'cd_qingming', name: '清明', calendar: 'solar', month: 4, day: 5, groupId: 'festival' },
   { id: 'cd_wuyi', name: '五一', calendar: 'solar', month: 5, day: 1, groupId: 'festival' },
   { id: 'cd_guoqing', name: '十一', calendar: 'solar', month: 10, day: 1, groupId: 'festival' },
+  { id: 'cd_dongzhi', name: '冬至', calendar: 'solar', month: 12, day: 22, groupId: 'festival' },
   { id: 'cd_shengdan', name: '圣诞节', calendar: 'solar', month: 12, day: 25, groupId: 'festival' },
   { id: 'cd_wansheng', name: '万圣节', calendar: 'solar', month: 10, day: 31, groupId: 'festival' },
   { id: 'cd_duanwu', name: '端午节', calendar: 'lunar', month: 5, day: 5, groupId: 'festival' },
@@ -107,7 +108,8 @@ var countdownEditingGroupId = null;
 
 function countdownDefaultState(){
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
+    filterGroupId: '',
     groups: COUNTDOWN_DEFAULT_GROUPS.map(function(g){
       return { id: g.id, name: g.name, kind: g.kind, builtin: true };
     }),
@@ -119,6 +121,7 @@ function countdownDefaultState(){
 
 function normalizeCountdownState(data){
   var out = countdownDefaultState();
+  var legacy = !data || Number(data.schemaVersion || 0) < 2;
   if (data && Array.isArray(data.groups)) {
     out.groups = data.groups.map(function(g, index){
       return {
@@ -150,6 +153,15 @@ function normalizeCountdownState(data){
       };
     });
   }
+  if (legacy && !out.items.some(function(it){ return it.id === 'cd_dongzhi'; })) {
+    out.items.push({ id: 'cd_dongzhi', name: '冬至', calendar: 'solar', month: 12, day: 22, groupId: 'festival', builtin: true });
+  }
+  var filterId = String(data && data.filterGroupId || '');
+  if (filterId && out.groups.some(function(g){ return g.id === filterId; })) {
+    out.filterGroupId = filterId;
+  } else {
+    out.filterGroupId = '';
+  }
   return out;
 }
 
@@ -159,7 +171,7 @@ function loadCountdownState(){
 }
 function saveCountdownState(){
   if (!countdownData) countdownData = countdownDefaultState();
-  countdownData.schemaVersion = 1;
+  countdownData.schemaVersion = 2;
   storeSet(COUNTDOWN_KEY, countdownData);
 }
 
@@ -169,6 +181,10 @@ function countdownGroupMeta(id){
     if (countdownData.groups[i].id === id) return countdownData.groups[i];
   }
   return countdownData.groups[0] || null;
+}
+
+function countdownFilterId(){
+  return countdownData && countdownData.filterGroupId ? countdownData.filterGroupId : '';
 }
 
 function countdownSolarDate(item, year){
@@ -209,9 +225,10 @@ function countdownOccurrence(item, now){
 }
 
 function countdownDateLabel(item, date){
+  var solar = '公历 ' + (date.getMonth() + 1) + '月' + date.getDate() + '日';
   var label = item.calendar === 'lunar' ?
-    cdLunarDateLabel(item.month, item.day) :
-    ('公历 ' + (date.getMonth() + 1) + '月' + date.getDate() + '日');
+    solar + ' · ' + cdLunarDateLabel(item.month, item.day) :
+    solar;
   var group = countdownGroupMeta(item.groupId);
   if (group && group.kind === 'once' && Number(item.year) >= 1900) {
     label = item.year + '年 ' + label;
@@ -224,6 +241,7 @@ function countdownSorted(){
   var rows = [];
   each(countdownData.items, function(item){
     if (item.hidden) return;
+    if (countdownFilterId() && item.groupId !== countdownFilterId()) return;
     var occ = countdownOccurrence(item, now);
     if (!occ) return;
     occ.order = occ.state === 'today' ? 0 : (occ.state === 'future' ? 1 : 2);
@@ -245,6 +263,7 @@ function countdownHiddenRows(){
   var rows = [];
   each(countdownData.items, function(item){
     if (!item.hidden) return;
+    if (countdownFilterId() && item.groupId !== countdownFilterId()) return;
     var occ = countdownOccurrence(item, now);
     if (!occ) return;
     occ.order = occ.state === 'today' ? 0 : (occ.state === 'future' ? 1 : 2);
@@ -287,6 +306,13 @@ function countdownRowHtml(occ){
 
 function renderCountdownPage(){
   if (!countdownData) return;
+  var filterBtn = byId('btn-cd-filter');
+  if (filterBtn) {
+    var fid = countdownFilterId();
+    var fg = fid ? countdownGroupMeta(fid) : null;
+    filterBtn.textContent = fg ? fg.name : '全部';
+    filterBtn.classList.toggle('on', !!fg);
+  }
   var nearest = countdownNearest();
   var nextBox = byId('countdown-next');
   if (nextBox) {
@@ -337,6 +363,40 @@ function openCountdownMenu(){
     '</div>' +
     '<div class="row"><button class="ghost" style="flex:1"' + actionAttrs('closeSheet') + '>关闭</button></div>'
   );
+}
+
+function openCountdownFilter(){
+  if (!countdownData) return;
+  var fid = countdownFilterId();
+  var rows = [{ id: '', name: '全部' }].concat(countdownData.groups.map(function(g){
+    return {
+      id: g.id,
+      name: g.name,
+      count: countdownData.items.filter(function(it){ return it.groupId === g.id; }).length
+    };
+  }));
+  openSheet(
+    '<h3>筛选日子</h3>' +
+    '<p>只看某个分组的日子，其他分组暂时隐藏；再选全部就恢复。</p>' +
+    '<div class="settings-group cd-filter-list">' + rows.map(function(r){
+      var active = fid === r.id;
+      return '<button class="settings-row' + (active ? ' on' : '') + '"' +
+        actionAttrs('setCountdownFilter', [r.id]) + '>' +
+        '<span><b>' + escHtml(r.name) + '</b>' +
+        '<small>' + (r.id ? (r.count + ' 个日子') : '显示所有分组') + '</small></span>' +
+        (active ? '<em>当前 ›</em>' : '') + '</button>';
+    }).join('') + '</div>' +
+    '<div class="row"><button class="ghost" style="flex:1"' + actionAttrs('closeSheet') + '>关闭</button></div>'
+  );
+}
+
+function setCountdownFilter(id){
+  if (!countdownData) return;
+  var ok = !id || countdownData.groups.some(function(g){ return g.id === id; });
+  countdownData.filterGroupId = ok ? (id || '') : '';
+  saveCountdownState();
+  closeSheet();
+  renderCountdownPage();
 }
 
 function countdownGroupChips(){

@@ -862,6 +862,10 @@ async function run() {
         { id: 't5', name: '未来事件', calendar: 'solar', month: 5, day: 1, year: 2027, groupId: 'event' },
         new Date(2027, 4, 1)
       ) === '2027年 公历 5月1日';
+      var lunarSolarLabelOk = countdownDateLabel(
+        { id: 't7', name: '春节', calendar: 'lunar', month: 1, day: 1, groupId: 'festival' },
+        new Date(2026, 1, 17)
+      ) === '公历 2月17日 · 农历 正月初一';
       var event2027 = countdownOccurrence(
         { id: 't6', name: '考试', calendar: 'solar', month: 6, day: 7, year: 2027, groupId: 'event' }, now2026);
       var heroDays = byId('countdown-next-days').textContent.trim();
@@ -911,6 +915,27 @@ async function run() {
       birthdayItem.hidden = false;
       saveCountdownState();
       renderCountdownPage();
+      var filterBtn = byId('btn-cd-filter');
+      var filterBtnExists = !!filterBtn;
+      filterBtn.click();
+      var filterSheetOpen = byId('sheet').classList.contains('on');
+      var birthdayFilterBtn = Array.prototype.filter.call(
+        byId('sheet').querySelectorAll('[data-action="setCountdownFilter"]'),
+        function(btn){ return JSON.parse(btn.getAttribute('data-args'))[0] === 'birthday'; }
+      )[0];
+      birthdayFilterBtn.click();
+      var birthdayRows = byId('countdown-list').querySelectorAll('.cd-row');
+      var filterApplied = countdownData.filterGroupId === 'birthday' &&
+        birthdayRows.length > 0 &&
+        Array.prototype.every.call(birthdayRows, function(row){
+          return row.querySelector('.cd-tag').textContent.indexOf('生日') >= 0;
+        }) &&
+        byId('btn-cd-filter').textContent.indexOf('生日') >= 0;
+      var filteredCount = birthdayRows.length;
+      setCountdownFilter('');
+      var filterCleared = countdownData.filterGroupId === '' &&
+        byId('countdown-list').querySelectorAll('.cd-row').length > filteredCount &&
+        byId('btn-cd-filter').textContent.indexOf('全部') >= 0;
       openCountdownGroups();
       var groupRows = byId('sheet').querySelectorAll('.cd-group-list .settings-row').length;
       closeSheet();
@@ -933,7 +958,7 @@ async function run() {
         heroHasNumber: heroHasNumber, listRows: listRows, homeCopy: homeCopy,
         heroDays: heroDays, heroUnit: byId('countdown-next-unit').textContent.trim(),
         heroName: byId('countdown-next-name').textContent.trim(),
-        monthLabelOk: monthLabelOk, onceLabelOk: onceLabelOk,
+        monthLabelOk: monthLabelOk, onceLabelOk: onceLabelOk, lunarSolarLabelOk: lunarSolarLabelOk,
         event2027Future: event2027 && event2027.state === 'future',
         yearHiddenForYearly: yearHiddenForYearly, yearShownForOnce: yearShownForOnce,
         eventStoredYear: eventStored && eventStored.year, eventFuture: eventFuture,
@@ -941,6 +966,8 @@ async function run() {
         firstRowName: firstRowName, firstRowTag: firstRowTag,
         pinnedGoneFromMain: pinnedGoneFromMain, hiddenBoxVisible: hiddenBoxVisible,
         hiddenCount: hiddenCount,
+        filterBtnExists: filterBtnExists, filterSheetOpen: filterSheetOpen,
+        filterApplied: filterApplied, filterCleared: filterCleared,
         afterAdd: afterAdd, added: !!added, addedGroup: added && added.groupId,
         groupRows: groupRows, groups2: groups2, hasJinian: hasJinian,
         hintQuit: hintQuit, quitPanelVisible: quitPanelVisible, hintDrink: hintDrink,
@@ -949,7 +976,7 @@ async function run() {
     })()`);
     assert.equal(countdown.active, true);
     assert.equal(countdown.pagerLabel, '盼');
-    assert.equal(countdown.defaults, 9);
+    assert.equal(countdown.defaults, 10);
     assert.equal(countdown.groups, 3);
     assert.equal(countdown.lunarOk, true);
     assert.equal(countdown.lunarLabelOk, true);
@@ -961,11 +988,12 @@ async function run() {
     assert.equal(countdown.chunjieDays, 66);
     assert.equal(countdown.monthLabelOk, true);
     assert.equal(countdown.onceLabelOk, true);
+    assert.equal(countdown.lunarSolarLabelOk, true);
     assert.equal(countdown.event2027Future, true);
     assert.equal(countdown.heroHasNumber, true, 'hero=' + countdown.heroDays + ' ' + countdown.heroUnit + ' ' + countdown.heroName);
-    assert.ok(countdown.listRows >= 9, 'listRows=' + countdown.listRows);
+    assert.ok(countdown.listRows >= 10, 'listRows=' + countdown.listRows);
     assert.ok(countdown.homeCopy.indexOf('下一个') >= 0 || countdown.homeCopy.indexOf('今天') >= 0);
-    assert.equal(countdown.afterAdd, 10);
+    assert.equal(countdown.afterAdd, 11);
     assert.equal(countdown.added, true);
     assert.equal(countdown.addedGroup, 'birthday');
     assert.equal(countdown.yearHiddenForYearly, true);
@@ -977,6 +1005,10 @@ async function run() {
     assert.equal(countdown.pinnedGoneFromMain, true);
     assert.equal(countdown.hiddenBoxVisible, true);
     assert.equal(countdown.hiddenCount, 1);
+    assert.equal(countdown.filterBtnExists, true);
+    assert.equal(countdown.filterSheetOpen, true);
+    assert.equal(countdown.filterApplied, true);
+    assert.equal(countdown.filterCleared, true);
     assert.ok(countdown.groupRows >= 3);
     assert.equal(countdown.groups2, 4);
     assert.equal(countdown.hasJinian, true);
@@ -2473,16 +2505,36 @@ async function run() {
     assert.equal(restored.ledgerRecords, 118);
     assert.equal(restored.mealRecords, 4);
     assert.equal(restored.alcoholRecords, 2);
-    assert.equal(restored.countdownItems, 11);
+    assert.equal(restored.countdownItems, 12);
     assert.ok(restored.quitDate > 0);
     assert.equal(restored.previousGoal, 2345);
     assert.equal(restored.previousReminders, 8);
     assert.equal(restored.previousMeals, 4);
     assert.equal(restored.previousAlcohol, 2);
-    assert.equal(restored.previousCountdown, 11);
+    assert.equal(restored.previousCountdown, 12);
     assert.equal(restored.previousHomeLayout, 'facet');
     assert.equal(restored.previousReminderArchived, 1);
     assert.equal(restored.previousTodoArchived, 2);
+
+    const countdownMigration = await evaluate(cdp, `(function(){
+      localStorage.setItem(COUNTDOWN_KEY, JSON.stringify({
+        schemaVersion: 1,
+        filterGroupId: '',
+        groups: [{ id: 'festival', name: '节日', kind: 'yearly', builtin: true }],
+        items: [{ id: 'cd_yuandan', name: '元旦', calendar: 'solar', month: 1, day: 1, groupId: 'festival', builtin: true }]
+      }));
+      loadCountdownState();
+      var afterLoad = countdownData.items.filter(function(it){ return it.id === 'cd_dongzhi'; }).length;
+      var savedVersion = JSON.parse(localStorage.getItem(COUNTDOWN_KEY)).schemaVersion;
+      countdownData.items = countdownData.items.filter(function(it){ return it.id !== 'cd_dongzhi'; });
+      saveCountdownState();
+      loadCountdownState();
+      var afterDelete = countdownData.items.some(function(it){ return it.id === 'cd_dongzhi'; });
+      return { afterLoad: afterLoad, savedVersion: savedVersion, afterDelete: afterDelete };
+    })()`);
+    assert.equal(countdownMigration.afterLoad, 1);
+    assert.equal(countdownMigration.savedVersion, 2);
+    assert.equal(countdownMigration.afterDelete, false);
 
     const legacyQuit = Date.now() - 48 * 3600000;
     await evaluate(cdp, `(function(){
