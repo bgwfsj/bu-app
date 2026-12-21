@@ -1093,8 +1093,8 @@ async function run() {
       cleanupConfirmOpened: true,
       cleanupCalls: 1,
       aboutOpened: true,
-      changelogCount: 88,
-      aboutVersion: '6.1.3',
+      changelogCount: 89,
+      aboutVersion: '6.1.4',
       updateBackupExposed: true,
       updateCalls: 1,
       handledBack: true,
@@ -1513,6 +1513,17 @@ async function run() {
       var todoClickKeepsView = page === 5 && nowView === 'today';
       var doneAfterClick = todoIsDone(todoData.items.filter(function(it){ return it.id === 'nt1'; })[0], today);
       var listRefreshed = byId('now-todo-list').querySelector('.now-todo-item.done') !== null;
+      openNowView('reminder');
+      var openReminderOk = page === 5 && nowView === 'reminder' &&
+        byId('p-reminder').classList.contains('on') &&
+        !byId('p-now').classList.contains('on') &&
+        !byId('p-todo').classList.contains('on');
+      openNowView('todo');
+      var openTodoOk = page === 5 && nowView === 'todo' &&
+        byId('p-todo').classList.contains('on') &&
+        !byId('p-now').classList.contains('on') &&
+        !byId('p-reminder').classList.contains('on');
+      openNowView('today');
       goNowView('reminder');
       var reminderPageOn = byId('p-reminder').classList.contains('on');
       var tabsOnReminder = byId('p-reminder').querySelector('.now-tabs [data-now-view].on').getAttribute('data-now-view') === 'reminder';
@@ -1541,6 +1552,8 @@ async function run() {
         reminderRowNormal: reminderRowNormal,
         doneAfterClick: doneAfterClick,
         listRefreshed: listRefreshed,
+        openReminderOk: openReminderOk,
+        openTodoOk: openTodoOk,
         reminderPageOn: reminderPageOn,
         tabsOnReminder: tabsOnReminder
       };
@@ -1565,6 +1578,8 @@ async function run() {
     assert.equal(nowPage.reminderRowNormal, true);
     assert.equal(nowPage.doneAfterClick, true);
     assert.equal(nowPage.listRefreshed, true);
+    assert.equal(nowPage.openReminderOk, true);
+    assert.equal(nowPage.openTodoOk, true);
     assert.equal(nowPage.reminderPageOn, true);
     assert.equal(nowPage.tabsOnReminder, true);
 

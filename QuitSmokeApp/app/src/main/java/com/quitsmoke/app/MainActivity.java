@@ -488,8 +488,8 @@ public class MainActivity extends AppCompatActivity {
         }
         StringBuilder script = new StringBuilder();
         if ("reminder".equals(page) || "todo".equals(page)) {
-            script.append("window.goPage&&window.goPage(")
-                .append("todo".equals(page) ? "5" : "7")
+            script.append("window.openNowView&&window.openNowView(")
+                .append(JSONObject.quote("reminder".equals(page) ? "reminder" : "todo"))
                 .append(");");
         }
         if (snoozeType != null && snoozeId != null && snoozeTitle != null) {
@@ -509,6 +509,7 @@ public class MainActivity extends AppCompatActivity {
         }
         intent.removeExtra("open_page");
         String readiness = "window.goPage";
+        if ("reminder".equals(page) || "todo".equals(page)) readiness = "window.openNowView";
         if (openActionDialog) readiness += " && window.openNotificationActionDialog";
         if (snoozeType != null) readiness += " && window.openSnoozeDialog";
         view.evaluateJavascript(
